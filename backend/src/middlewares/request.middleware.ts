@@ -18,10 +18,14 @@ export function checkOrigin(req: Request, _res: Response, next: NextFunction) {
 /** Subida de foto o modelo 3D: el cuerpo es el archivo, no JSON. */
 const MEDIA_UPLOAD = /^\/products\/[^/]+\/(model|image)$/;
 
+/** Fotos del espacio para la personalización y la estimación: formulario multipart. */
+const PHOTO_FORM = /^\/(personalization|analyses)$/;
+
 /** Las operaciones que cambian datos deben enviar JSON (salvo subir archivos). */
 export function requireJson(req: Request, _res: Response, next: NextFunction) {
   if (SAFE_METHODS.has(req.method) || req.method === "DELETE") return next();
   if (req.method === "PUT" && MEDIA_UPLOAD.test(req.path)) return next();
+  if (req.method === "POST" && PHOTO_FORM.test(req.path)) return next();
   if (!req.headers["content-type"]?.includes("application/json"))
     throw new HttpError(415, "Se esperaba JSON.");
   next();

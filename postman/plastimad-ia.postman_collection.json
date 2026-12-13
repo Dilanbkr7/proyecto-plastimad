@@ -1,0 +1,209 @@
+{
+  "info": {
+    "name": "PLASTIMAD - Inteligencia artificial",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Módulo 8. Para no gastar la cuota de Hugging Face, arranca el backend con HF_SIMULATE=true. En «Enviar foto» elige un archivo JPG, PNG o WebP en el campo image (pestaña Body → form-data)."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000/api"
+    },
+    {
+      "key": "proposalId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Estado de la personalización",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/personalization"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const d = pm.response.json();",
+              "pm.test('catálogo con 6 macetas', () => pm.expect(d.catalog.candidates).to.have.length(6));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Enviar foto",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          }
+        ],
+        "url": "{{baseUrl}}/personalization",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "image",
+              "type": "file",
+              "src": ""
+            },
+            {
+              "key": "preference",
+              "value": "{\"mode\":\"auto\"}",
+              "type": "text"
+            },
+            {
+              "key": "excluded",
+              "value": "[]",
+              "type": "text"
+            },
+            {
+              "key": "consent",
+              "value": "true",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const d = pm.response.json();",
+              "pm.test('pendiente o lista', () => pm.expect(['pending','ready']).to.include(d.status));",
+              "pm.collectionVariables.set('proposalId', d.id || d.proposal.image_url.split('/')[3]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Consultar propuesta",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/personalization/{{proposalId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('responde', () => pm.expect(pm.response.code).to.be.oneOf([200, 502, 504]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sin autorización (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          }
+        ],
+        "url": "{{baseUrl}}/personalization",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "image",
+              "type": "file",
+              "src": ""
+            },
+            {
+              "key": "preference",
+              "value": "{\"mode\":\"auto\"}",
+              "type": "text"
+            },
+            {
+              "key": "consent",
+              "value": "false",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Asistente: precio",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          }
+        ],
+        "url": "{{baseUrl}}/assistant",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"¿Cuál es el precio de la cónica?\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('responde con el catálogo', () => pm.expect(pm.response.json().content).to.include('Cónica'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Asistente: catálogo",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          }
+        ],
+        "url": "{{baseUrl}}/assistant",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"Muéstrame el catálogo\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('lista la colección', () => pm.expect(pm.response.json().content).to.include('Colección publicada'));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

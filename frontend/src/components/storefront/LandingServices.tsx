@@ -4,6 +4,7 @@ import { api, errorMessage, useResource } from "../../services/api";
 import { FEEDBACK_MESSAGE_MAX, FEEDBACK_SUBJECT_MAX } from "../../services/product-rules";
 import type { Product } from "../../types/product";
 import type { User } from "../../types/user";
+import { PlanterPersonalization } from "../personalization/PlanterPersonalization";
 import { Icon } from "../Icons";
 import s from "./LandingFeatures.module.css";
 
@@ -77,13 +78,11 @@ function FeedbackForm() {
   );
 }
 
-/**
- * Asesoría, "Te escuchamos" y preguntas frecuentes de la portada.
- * La personalización con IA (módulo 8) se agrega aquí cuando se construya.
- */
+/** Personalización con IA, asesoría, "Te escuchamos" y preguntas frecuentes de la portada. */
 export function LandingServices(props: { product: Product }) {
   return (
     <>
+      <PlanterPersonalization />
       <section className={s.serviceGrid}>
         <article id="asesoria">
           <span className={s.kicker}>ATENCIÓN COMERCIAL</span>

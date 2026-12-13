@@ -17,11 +17,17 @@ vi.mock("../src/models/request.model.js", () => ({
   RequestModel: { findByCheckoutKey: vi.fn(), create: vi.fn() },
 }));
 vi.mock("../src/models/product.model.js", () => ({ ProductModel: { findForCheckout: vi.fn() } }));
+vi.mock("../src/models/analysis.model.js", () => ({ AnalysisModel: { create: vi.fn() } }));
+vi.mock("../src/services/personalization.service.js", () => ({
+  PersonalizationService: { readyForOrder: vi.fn() },
+}));
 
 const { AuthService } = await import("../src/services/auth.service.js");
 const { RequestModel } = await import("../src/models/request.model.js");
 const { RequestEventModel } = await import("../src/models/request-event.model.js");
 const { ProductModel } = await import("../src/models/product.model.js");
+const { AnalysisModel } = await import("../src/models/analysis.model.js");
+const { PersonalizationService } = await import("../src/services/personalization.service.js");
 const { deliveryIssues } = await import("../src/utils/checkout-rules.js");
 const { parseCheckout } = await import("../src/utils/checkout-validation.js");
 const { createApp } = await import("../src/app.js");
@@ -143,5 +149,40 @@ describe("API de compra contraentrega", () => {
     const response = await post({ ...single, delivery: { ...delivery, reference: "" } });
     expect(response.status).toBe(400);
     expect((await response.json()).error).toMatch(/Referencia del lugar/);
+  });
+
+  it("la compra de una propuesta con IA guarda su imagen en el pedido", async () => {
+    const PROPOSAL = "9c1f0a2b-0000-4000-8000-000000000000";
+    vi.mocked(PersonalizationService.readyForOrder).mockResolvedValue({
+      image: Buffer.from([1, 2, 3]),
+      selection: { product_id: CONICA, color: "Tomate" },
+      reason: "",
+    });
+    const response = await fetch(`${base}/checkout`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Origin: "http://localhost:5173",
+        Cookie: `plastimad_personalization=${"b".repeat(64)}`,
+      },
+      body: JSON.stringify({ ...single, personalization_id: PROPOSAL }),
+    });
+    expect(response.status).toBe(200);
+    const analysis = vi.mocked(AnalysisModel.create).mock.calls[0][0];
+    expect(analysis).toMatchObject({ context: "Personalización con IA · Qwen en Hugging Face", total_cents: 7000 });
+    const saved = vi.mocked(RequestModel.create).mock.calls[0][0];
+    expect(saved).toMatchObject({ title: "Pedido personalizado: Cónica", analysis_id: analysis.id });
+    expect(vi.mocked(RequestEventModel.create).mock.calls[0][0].message).toContain("Incluye la propuesta que creaste con IA");
+  });
+
+  it("si la propuesta es de otra maceta o color, el pedido va sin imagen", async () => {
+    vi.mocked(PersonalizationService.readyForOrder).mockResolvedValue({
+      image: Buffer.from([1]),
+      selection: { product_id: HEXA, color: "Tomate" },
+      reason: "",
+    });
+    await post({ ...single, personalization_id: "9c1f0a2b-0000-4000-8000-000000000000" });
+    expect(AnalysisModel.create).not.toHaveBeenCalled();
+    expect(vi.mocked(RequestModel.create).mock.calls[0][0].title).toBe("Pedido: Cónica");
   });
 });

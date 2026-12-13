@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { BrandMark } from "./Icons";
 import { ThemeToggle } from "./ThemeToggle";
 import { CatalogPanel } from "./CatalogPanel";
+import { DatabasePanel } from "./DatabasePanel";
 import { FeedbackPanel } from "./FeedbackPanel";
 import { ProfilePanel, UsersPanel } from "./PeoplePanel";
 import { RequestsPanel } from "./RequestsPanel";
@@ -11,11 +12,12 @@ import { api, errorMessage } from "../services/api";
 import type { User } from "../types/user";
 import s from "./Dashboard.module.css";
 
-// Vistas disponibles. El módulo de base de datos agrega aquí su pestaña.
+// Vistas del panel según el rol.
 const views: Record<string, [string, string]> = {
   requests: ["Pedidos y mensajes", "Selecciona un pedido para ver sus productos y conversar."],
   catalog: ["Productos", "Administra las macetas, sus colores y precios."],
   users: ["Clientes y cuentas", "Consulta los registros, últimos accesos y permisos."],
+  database: ["Base de datos", "Consulta las tablas y registros del sistema."],
   profile: ["Mi cuenta", "Actualiza tus datos y contraseña."],
   feedback: ["Quejas y sugerencias", "Consulta los mensajes y sus respuestas."],
 };
@@ -38,6 +40,12 @@ const tabIcons: Record<string, ReactNode> = {
     <>
       <circle cx="9" cy="8" r="3" />
       <path d="M3.5 19c.5-3 2.8-5 5.5-5s5 2 5.5 5M16 5.2a3 3 0 0 1 0 5.6M17.5 14c1.8.6 2.8 2.3 3 5" />
+    </>
+  ),
+  database: (
+    <>
+      <ellipse cx="12" cy="6" rx="7" ry="2.8" />
+      <path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8" />
     </>
   ),
   feedback: (
@@ -79,9 +87,9 @@ export function Dashboard({
   const [user, setUser] = useState(initialUser);
   const admin = user.role === "administrator";
   const allowed = admin
-    ? ["requests", "catalog", "users", "profile", "feedback"]
+    ? ["requests", "catalog", "users", "database", "profile", "feedback"]
     : ["requests", "profile", "feedback"];
-  const tabList = admin ? ["requests", "catalog", "users", "feedback"] : ["requests", "feedback"];
+  const tabList = admin ? ["requests", "catalog", "users", "database", "feedback"] : ["requests", "feedback"];
   // Los enlaces sin vista abren la bandeja de pedidos.
   const [view, setView] = useState(
     initialView && allowed.includes(initialView) ? initialView : "requests",
@@ -172,6 +180,7 @@ export function Dashboard({
         )}
         {view === "catalog" && admin && <CatalogPanel admin />}
         {view === "users" && admin && <UsersPanel />}
+        {view === "database" && admin && <DatabasePanel />}
         {view === "profile" && <ProfilePanel user={user} onUpdate={setUser} />}
         {view === "feedback" && <FeedbackPanel admin={admin} />}
       </main>

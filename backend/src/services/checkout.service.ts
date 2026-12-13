@@ -1,10 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { transaction, type Db } from "../config/db.js";
+import { AnalysisModel } from "../models/analysis.model.js";
 import { AuditModel } from "../models/audit.model.js";
 import { ProductModel } from "../models/product.model.js";
 import { RequestEventModel } from "../models/request-event.model.js";
 import { RequestModel } from "../models/request.model.js";
 import { UserModel } from "../models/user.model.js";
+import type { AnalysisResult } from "../types/analysis.js";
 import type { Product } from "../types/product.js";
 import type { CheckoutReceipt, NewRequest, OrderLine } from "../types/request.js";
 import type { User } from "../types/user.js";
@@ -16,6 +18,12 @@ import { money } from "../utils/money.js";
 const shortId = (id: string) => id.slice(0, 8).toUpperCase();
 const sellable = (p: Product | undefined, color: string): p is Product =>
   Boolean(p && p.price_cents > 0 && p.colors.includes(color));
+
+/** Origen que se guarda con la imagen de una propuesta comprada. */
+export const personalizationContext = "Personalización con IA · Qwen en Hugging Face";
+
+/** Propuesta lista de la sesión del cliente (imagen y maceta elegida). */
+export type ReadyProposal = { image: Uint8Array; selection: { product_id: string; color: string }; reason: string };
 
 const closing =
   "Forma de pago: contraentrega. El pago está pendiente y se realiza al recibir el pedido. La fecha de entrega se coordina contigo antes del despacho.\nEl equipo PLASTIMAD continuará la atención en esta conversación. Puedes escribirnos aquí para coordinar tu entrega.";
@@ -43,7 +51,7 @@ async function save(user: User, request: NewRequest, message: string, action: st
 
 export const CheckoutService = {
   /** «Comprar ahora»: una maceta, un color y una cantidad. */
-  async single(user: User, input: SingleCheckout): Promise<CheckoutReceipt> {
+  async single(user: User, input: SingleCheckout, proposal: ReadyProposal | null = null): Promise<CheckoutReceipt> {
     return transaction(async (db) => {
       const previous = await lockAndFindPrevious(user, input.checkout_key, db);
       if (previous) return previous;
@@ -52,14 +60,48 @@ export const CheckoutService = {
       const total = product.price_cents * input.quantity;
       if (total > TOTAL_MAX_CENTS) throw new HttpError(400, "El importe supera el límite permitido.");
       const id = randomUUID();
-      const message = `¡Gracias por tu compra, ${input.delivery.full_name}! Tu pedido #${shortId(id)} fue registrado correctamente.\n${product.name} · ${input.color}\nCantidad: ${input.quantity}\nPrecio unitario: ${money(product.price_cents)}\nTotal a pagar: ${money(total)} (IVA y transporte incluidos)\n${closing}`;
+      // Solo la maceta y el color exactos de la propuesta llevan su imagen.
+      const personalized =
+        proposal?.selection.product_id === product.id && proposal.selection.color === input.color ? proposal : null;
+      const analysisId = personalized ? randomUUID() : null;
+      if (personalized) {
+        const reason =
+          personalized.reason || `${product.name} en color ${input.color}, elegida en tu propuesta personalizada.`;
+        const result: AnalysisResult = {
+          summary: reason,
+          limitations:
+            "Imagen creada con IA a partir de la fotografía del cliente. Es una visualización orientativa: el entorno y el tono pueden variar; se entrega el producto real del catálogo.",
+          items: [
+            {
+              product_id: product.id,
+              name: product.name,
+              quantity: input.quantity,
+              reason,
+              unit_price_cents: product.price_cents,
+              subtotal_cents: total,
+            },
+          ],
+        };
+        await AnalysisModel.create(
+          {
+            id: analysisId!,
+            user_id: user.id,
+            image: personalized.image,
+            context: personalizationContext,
+            result,
+            total_cents: total,
+          },
+          db,
+        );
+      }
+      const message = `¡Gracias por tu compra, ${input.delivery.full_name}! Tu pedido #${shortId(id)} fue registrado correctamente.\n${product.name} · ${input.color}\nCantidad: ${input.quantity}\nPrecio unitario: ${money(product.price_cents)}\nTotal a pagar: ${money(total)} (IVA y transporte incluidos)${personalized ? "\nIncluye la propuesta que creaste con IA para tu espacio; la imagen queda guardada en este pedido." : ""}\n${closing}`;
       await save(
         user,
         {
           id,
           user_id: user.id,
           product_id: product.id,
-          title: `Pedido: ${product.name}`,
+          title: `${personalized ? "Pedido personalizado" : "Pedido"}: ${product.name}`,
           description:
             "Compra contraentrega. Precio con IVA y transporte incluidos. Coordinar la fecha de entrega en esta conversación antes del despacho.",
           quantity: input.quantity,
@@ -70,6 +112,7 @@ export const CheckoutService = {
           delivery: input.delivery,
           checkout_key: input.checkout_key,
           items: null,
+          analysis_id: analysisId,
         },
         message,
         "checkout.cod.created",

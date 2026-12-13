@@ -1,0 +1,290 @@
+{
+  "info": {
+    "name": "PLASTIMAD - Quejas y sugerencias",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Módulo 6. Ejecuta en orden. Cambia las variables por una cuenta de cliente y la del administrador (.env). Las peticiones POST y PATCH llevan Origin: http://localhost:5173."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000/api"
+    },
+    {
+      "key": "email",
+      "value": "cliente@correo.com"
+    },
+    {
+      "key": "password",
+      "value": "claveSegura123!"
+    },
+    {
+      "key": "adminEmail",
+      "value": "dilan@plastimad.com"
+    },
+    {
+      "key": "adminPassword",
+      "value": "tu-clave-de-administrador"
+    },
+    {
+      "key": "feedbackId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Entrar como cliente",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('sesión de cliente', () => pm.expect(pm.response.json().user.role).to.eql('customer'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Enviar una queja",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          }
+        ],
+        "url": "{{baseUrl}}/feedback",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"kind\": \"complaint\",\n  \"subject\": \"Entrega tarde\",\n  \"message\": \"Llegó un día después.\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const f = pm.response.json().feedback;",
+              "pm.test('queda abierta', () => pm.expect(f.status).to.eql('open'));",
+              "pm.collectionVariables.set('feedbackId', f.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Asunto muy largo (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          }
+        ],
+        "url": "{{baseUrl}}/feedback",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"kind\": \"suggestion\",\n  \"subject\": \"Este asunto es demasiado largo\",\n  \"message\": \"Mensaje válido aquí.\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mis quejas y sugerencias",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/feedback"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('lista', () => pm.expect(pm.response.json().feedback).to.be.an('array').that.is.not.empty);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cliente no puede responder (403)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          }
+        ],
+        "url": "{{baseUrl}}/feedback/{{feedbackId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"resolved\",\n  \"response\": \"Listo\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Entrar como administrador",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('sesión de administrador', () => pm.expect(pm.response.json().user.role).to.eql('administrator'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Todas las quejas y sugerencias",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/feedback"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('con nombre del cliente', () => pm.expect(pm.response.json().feedback[0]).to.have.property('customer_name'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Responder y resolver",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          }
+        ],
+        "url": "{{baseUrl}}/feedback/{{feedbackId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"resolved\",\n  \"response\": \"Lo sentimos, ya ajustamos la ruta de entrega.\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('resuelta', () => pm.expect(pm.response.json().feedback.status).to.eql('resolved'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Una resuelta ya no cambia (409)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          }
+        ],
+        "url": "{{baseUrl}}/feedback/{{feedbackId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"open\",\n  \"response\": \"Otra respuesta\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('409', () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

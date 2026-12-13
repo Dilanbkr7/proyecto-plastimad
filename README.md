@@ -174,6 +174,64 @@ Para probarlo a mano: compra con una cuenta de cliente y abre «Mis pedidos» (`
 «Confirmar pedido», «Marcar como enviado» y «Marcar como entregado». El cliente ve los cambios en
 unos segundos y, al llegar a Entregado, se abre la ventana de 5 estrellas.
 
+## Módulo de quejas y sugerencias
+
+| Método | Ruta | Quién | Qué hace |
+| --- | --- | --- | --- |
+| GET | `/api/feedback` | Sesión | Quejas y sugerencias: todas (administrador) o las propias (cliente) |
+| POST | `/api/feedback` | Sesión | Registra una queja o sugerencia (máximo 20 por hora) |
+| PATCH | `/api/feedback/:id` | Administrador | Responde y cambia el estado: Abierta, En revisión o Resuelta |
+
+Reglas (en `product-rules.ts`, igual en frontend y backend):
+
+- Tipo: queja o sugerencia. Asunto de 3 a 20 caracteres y mensaje de 10 a 30.
+- La respuesta del equipo tiene de 3 a 3000 caracteres.
+- Un mensaje resuelto queda cerrado: otro cambio responde 409 «Este mensaje ya está resuelto y no se puede modificar.».
+
+Para probarlo a mano: con una cuenta de cliente, usa «Te escuchamos» en la portada o la pestaña
+«Quejas y sugerencias» del panel. Como administrador, abre esa pestaña en `/admin`, usa
+«Responder y gestionar», escribe la respuesta y elige el estado. El cliente ve la respuesta en su panel.
+
+## Módulo de base de datos (consulta)
+
+| Método | Ruta | Quién | Qué hace |
+| --- | --- | --- | --- |
+| GET | `/api/database?table=products` | Administrador | Lista las 12 tablas con su cantidad de registros y columnas, y hasta 50 registros de la tabla elegida |
+
+- Es de solo lectura: cualquier otro método responde 405 «Consulta de solo lectura.».
+- Solo se pueden consultar tablas de una lista fija; otra responde 400 «Tabla no disponible.».
+- Las tablas con datos privados (sesiones, tokens, imágenes, conversaciones con IA) muestran solo su estructura, y nunca se muestran las contraseñas.
+
+Para probarlo a mano: entra como administrador a `/admin` → «Base de datos» y cambia de tabla en la lista.
+
+## Módulo de inteligencia artificial (Hugging Face)
+
+| Método | Ruta | Quién | Qué hace |
+| --- | --- | --- | --- |
+| GET | `/api/personalization` | Público | Indica si la personalización está activa, con las macetas y colores |
+| POST | `/api/personalization` | Público | Recibe la foto del espacio (formulario) y empieza una propuesta con una maceta |
+| GET | `/api/personalization/:id` | Quien la creó | Estado de la propuesta (pendiente o lista) |
+| GET | `/api/personalization/:id/image` | Quien la creó | Imagen de la propuesta (24 horas) |
+| POST | `/api/assistant` | Público | Asistente de la tienda: responde con los datos publicados del catálogo |
+| GET | `/api/analyses/:id/image` | Dueño o administrador | Imagen de la propuesta guardada con un pedido |
+
+- «Personaliza tu espacio»: el cliente sube una foto, elige negro, tomate o celeste (o al azar) y el editor
+  Qwen de Hugging Face coloca una sola maceta del catálogo en su foto. Con «Probar otra maceta» se prueban las
+  demás, sin repetir, hasta «Volver a explorar».
+- «Comprar esta maceta» abre la compra contraentrega; la imagen de la propuesta queda guardada con el pedido
+  y se ve en «Mis pedidos» y en la bandeja del administrador.
+- La foto se prepara en el navegador (orientación correcta, máximo 960 px, WebP) antes de enviarla.
+- Límites: 6 propuestas por hora por persona, 18 por hora en total y una en curso a la vez.
+- El asistente no usa servicios externos: reconoce el tema de la pregunta (precio, colores, medidas…) y
+  responde con la ficha publicada.
+
+Configuración en `backend/.env`: `HF_TOKEN` (token de Hugging Face). Para probar sin gastar la cuota usa
+`HF_SIMULATE=true`: la propuesta se marca como «Modo de prueba», muestra tu misma foto y elige una maceta del catálogo.
+Las pruebas automáticas nunca llaman a Hugging Face (usan respuestas simuladas).
+
+Para probarlo a mano: con `HF_SIMULATE=true`, abre `/#analiza`, sube una foto, elige un color, marca la
+autorización y pulsa «Personalizar mi espacio». Luego «Comprar esta maceta» y revisa el pedido en `/panel`.
+
 ## Pruebas
 
 ```bash
@@ -183,7 +241,7 @@ cd frontend && npm test
 
 ### Postman
 
-Importa las colecciones de `postman/` (cuentas, productos, tienda, carrito y pedidos). Postman guarda la
+Importa las colecciones de `postman/` (cuentas, productos, tienda, carrito, pedidos, quejas, base de datos e IA). Postman guarda la
 cookie de sesión automáticamente entre peticiones.
 
 Las peticiones POST y PATCH deben llevar el encabezado

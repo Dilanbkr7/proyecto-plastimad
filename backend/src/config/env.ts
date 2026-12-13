@@ -1,3 +1,5 @@
+import { fileURLToPath } from "node:url";
+
 const dbHost = process.env.DB_HOST ?? "localhost";
 // MySQL 8 pide su llave pública la primera vez que alguien se conecta con
 // contraseña. Pedirla sin cifrado solo es seguro si MySQL está en el mismo
@@ -16,6 +18,15 @@ export const env = {
     database: process.env.DB_NAME ?? "plastimad",
     allowPublicKeyRetrieval: localDb,
   },
+  /** Hugging Face: token y Spaces de Gradio para la personalización. */
+  hf: {
+    token: () => process.env.HF_TOKEN?.trim() ?? "",
+    imageSpace: () => process.env.HF_IMAGE_SPACE_URL?.trim() ?? "",
+    /** HF_SIMULATE=true: respuestas simuladas, sin gastar la cuota de Hugging Face. */
+    simulate: () => process.env.HF_SIMULATE === "true",
+  },
+  /** Carpeta public del frontend: allí están las fotos de referencia de las macetas. */
+  publicDir: () => process.env.PUBLIC_DIR ?? fileURLToPath(new URL("../../../frontend/public", import.meta.url)),
 };
 
 /** La cookie solo viaja por HTTPS cuando la aplicación se publica con HTTPS. */

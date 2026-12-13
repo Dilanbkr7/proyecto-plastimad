@@ -46,3 +46,10 @@ export const admin = {
   email: "dilan@plastimad.com",
   role: "administrator" as const,
 };
+
+/** Respuesta de /api/personalization cuando la IA no está activada. */
+export const personalizationOff = {
+  available: false,
+  message: "La personalización con IA está lista para activar.",
+  catalog: { candidates: [], colors: [], expectedProducts: 6, complete: false },
+};

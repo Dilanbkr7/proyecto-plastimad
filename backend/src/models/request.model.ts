@@ -95,8 +95,8 @@ export const RequestModel = {
   async create(r: NewRequest, db: Db) {
     await db.query(
       `INSERT INTO requests (id, user_id, product_id, title, description, quantity, color, unit_price_cents,
-         estimated_total_cents, product_snapshot, delivery, payment_method, checkout_key, items)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'cod', ?, ?)`,
+         estimated_total_cents, product_snapshot, delivery, payment_method, checkout_key, items, analysis_id)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'cod', ?, ?, ?)`,
       [
         r.id,
         r.user_id,
@@ -111,6 +111,7 @@ export const RequestModel = {
         JSON.stringify(r.delivery),
         r.checkout_key,
         r.items === null ? null : JSON.stringify(r.items),
+        r.analysis_id ?? null,
       ],
     );
   },

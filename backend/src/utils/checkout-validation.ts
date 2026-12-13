@@ -13,7 +13,13 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export type OrderItem = { product_id: string; color: string; quantity: number };
 /** Compra de una maceta desde la ficha («Comprar ahora»). */
-export type SingleCheckout = { kind: "single"; checkout_key: string; delivery: Delivery } & OrderItem;
+export type SingleCheckout = {
+  kind: "single";
+  checkout_key: string;
+  delivery: Delivery;
+  /** Propuesta creada con IA: su imagen queda guardada en el pedido. */
+  personalization_id?: string;
+} & OrderItem;
 /** Compra de todo el carrito. */
 export type CartCheckout = {
   kind: "cart";
@@ -61,6 +67,15 @@ export function parseCheckout(input: unknown): SingleCheckout | CartCheckout {
     return { kind: "cart", checkout_key, delivery, items, expected_total_cents: expected as number };
   }
   const single = item(body, issues);
+  const proposal = body.personalization_id;
+  if (proposal !== undefined && (typeof proposal !== "string" || !UUID.test(proposal)))
+    issues.push("Propuesta no válida.");
   if (issues.length) throw new ValidationError(issues);
-  return { kind: "single", checkout_key, delivery, ...single };
+  return {
+    kind: "single",
+    checkout_key,
+    delivery,
+    ...single,
+    ...(typeof proposal === "string" ? { personalization_id: proposal } : {}),
+  };
 }

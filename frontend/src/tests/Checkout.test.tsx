@@ -7,7 +7,7 @@ import { cartStorageKey } from "../services/cart";
 import { brochurePlanter } from "../services/catalog";
 import { deliveryIssues } from "../services/checkout-rules";
 import type { Product } from "../types/product";
-import { customer, renderAt } from "./helpers";
+import { customer, personalizationOff, renderAt } from "./helpers";
 
 const CONICA = "3cc67eb1-e5b8-4fc8-9d4f-100000000002";
 const HEXA = "3cc67eb1-e5b8-4fc8-9d4f-100000000003";
@@ -26,7 +26,9 @@ function mockApi(user: unknown, checkout: { status?: number; body: unknown } = {
   const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
     const body = url.includes("auth/session")
       ? { user }
-      : url.includes("storefront")
+      : url.includes("personalization")
+        ? personalizationOff
+        : url.includes("storefront")
         ? { product: brochurePlanter, published: false }
         : url.includes("checkout")
           ? checkout.body

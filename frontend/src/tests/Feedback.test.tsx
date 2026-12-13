@@ -5,7 +5,7 @@ import { FeedbackPanel } from "../components/FeedbackPanel";
 import { LandingServices } from "../components/storefront/LandingServices";
 import { brochurePlanter } from "../services/catalog";
 import type { Feedback } from "../types/feedback";
-import { customer, renderAt } from "./helpers";
+import { customer, personalizationOff, renderAt } from "./helpers";
 
 const ID = "7d1f1c2e-6a3b-4c5d-8e9f-0a1b2c3d4e5f";
 const item = (status: Feedback["status"], response = ""): Feedback => ({
@@ -30,7 +30,11 @@ function mockApi(feedback: Feedback[], user: unknown = customer) {
         sent.push({ url, method: init.method, body: JSON.parse(String(init.body)) });
         return new Response(JSON.stringify({ feedback: feedback[0] ?? {} }));
       }
-      return new Response(JSON.stringify(url.includes("auth/session") ? { user } : { feedback }));
+      return new Response(
+        JSON.stringify(
+          url.includes("auth/session") ? { user } : url.includes("personalization") ? personalizationOff : { feedback },
+        ),
+      );
     }),
   );
   return sent;

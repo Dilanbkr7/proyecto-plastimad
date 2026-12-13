@@ -37,6 +37,7 @@ export function CommercialContact({
   items,
   checkoutKey: providedKey,
   destination,
+  personalizationId,
   onComplete,
   onPendingChange,
 }: {
@@ -47,6 +48,8 @@ export function CommercialContact({
   items?: PurchaseLine[];
   checkoutKey?: string;
   destination?: string;
+  /** Propuesta con IA: su imagen queda guardada en el pedido. */
+  personalizationId?: string;
   onComplete?: (receipt: CheckoutReceipt) => void;
   onPendingChange?: (pending: boolean) => void;
 }) {
@@ -129,7 +132,12 @@ export function CommercialContact({
               })),
               expected_total_cents: total,
             }
-          : { product_id: product!.id, color, quantity }),
+          : {
+              product_id: product!.id,
+              color,
+              quantity,
+              ...(personalizationId ? { personalization_id: personalizationId } : {}),
+            }),
         checkout_key: providedKey || checkoutKey,
         payment_method: "cod",
         delivery,

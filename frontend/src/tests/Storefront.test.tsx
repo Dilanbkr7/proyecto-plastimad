@@ -8,7 +8,7 @@ import { addCartItem, cartStorageKey, normalizeCartItems } from "../services/car
 import { brochurePlanter, planterCollection } from "../services/catalog";
 import { cubicBezier, ease, scrollProgress } from "../services/motion";
 import type { Product } from "../types/product";
-import { renderAt } from "./helpers";
+import { personalizationOff, renderAt } from "./helpers";
 
 const ID = (n: number) => `3cc67eb1-e5b8-4fc8-9d4f-10000000000${n}`;
 const planter = (n: number, name: string, over: Partial<Product> = {}): Product => ({
@@ -32,7 +32,9 @@ function mockApi(list: Product[] = products) {
     vi.fn(async (url: string) =>
       new Response(
         JSON.stringify(
-          url.includes("storefront")
+          url.includes("personalization")
+            ? personalizationOff
+            : url.includes("storefront")
             ? { product: brochurePlanter, published: false }
             : url.includes("auth/session")
               ? { user: null }

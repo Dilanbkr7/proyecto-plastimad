@@ -1,0 +1,178 @@
+{
+  "info": {
+    "name": "PLASTIMAD - Base de datos",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Módulo 7. Consulta de solo lectura para el administrador. Cambia adminPassword por la clave del .env."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000/api"
+    },
+    {
+      "key": "adminEmail",
+      "value": "dilan@plastimad.com"
+    },
+    {
+      "key": "adminPassword",
+      "value": "tu-clave-de-administrador"
+    }
+  ],
+  "item": [
+    {
+      "name": "Entrar como administrador",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('sesión de administrador', () => pm.expect(pm.response.json().user.role).to.eql('administrator'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Productos",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/database?table=products"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const d = pm.response.json();",
+              "pm.test('12 tablas', () => pm.expect(d.tables).to.have.length(12));",
+              "pm.test('máximo 50 registros', () => pm.expect(d.rows.length).to.be.at.most(50));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pedidos",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/database?table=requests"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('pedidos', () => pm.expect(pm.response.json().table).to.eql('requests'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Usuarios sin contraseñas",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/database?table=users"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const rows = pm.response.json().rows;",
+              "pm.test('sin password_hash', () => pm.expect(rows.every(r => !('password_hash' in r))).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sesiones: solo estructura",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/database?table=sessions"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('sin registros', () => pm.expect(pm.response.json().rows).to.eql([]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tabla no permitida (400)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/database?table=otra"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Escribir no se permite (405)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          }
+        ],
+        "url": "{{baseUrl}}/database",
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('405', () => pm.response.to.have.status(405));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

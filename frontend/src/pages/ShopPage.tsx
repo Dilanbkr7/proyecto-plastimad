@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { ImmersiveHero } from "../components/hero/ImmersiveHero";
 import { BrandMark, Icon } from "../components/Icons";
 import { LandingServices } from "../components/storefront/LandingServices";
+import { VirtualAssistant } from "../components/storefront/VirtualAssistant";
 import { PlanterCollection } from "../components/storefront/PlanterCollection";
 import { ProductStory } from "../components/storefront/ProductStory";
 import { useCart } from "../components/storefront/useCart";
@@ -46,7 +47,7 @@ export function ShopPage() {
         <nav aria-label="Navegación principal">
           <a href="#coleccion">La colección</a>
           <a href="#nuestra-historia">Nuestra historia</a>
-          {/* «Personaliza tu espacio» (#analiza) llega con el módulo 8 de IA. */}
+          <a href="#analiza">Personaliza tu espacio</a>
           <a href="#asesoria">Asesoría</a>
         </nav>
         <Link to="/carrito" className={s.account} aria-label={`Ver carrito, ${cart.count} unidades`}>
@@ -70,6 +71,8 @@ export function ShopPage() {
         <p>Espacios que florecen con tu estilo.</p>
         <a href="#">Volver arriba ↑</a>
       </footer>
+
+      <VirtualAssistant product={product} />
     </div>
   );
 }

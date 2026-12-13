@@ -27,6 +27,8 @@ export type NewRequest = {
   delivery: Delivery;
   checkout_key: string;
   items: OrderLine[] | null;
+  /** Imagen guardada con el pedido (propuesta con IA). */
+  analysis_id?: string | null;
 };
 
 export type CheckoutReceipt = {
