@@ -132,9 +132,26 @@ Cómo está hecha la animación (sin GSAP ni Lenis, solo el stack de la tesis):
 - El avance se lee del scroll nativo de la página (`getBoundingClientRect`) y se suaviza en cada cuadro con `requestAnimationFrame` (`src/services/motion.ts`). Un giro de rueda o un deslizamiento avanza una escena completa y, al soltar, se acomoda en la escena más cercana.
 - La historia y la página `/experiencia` usan la misma utilidad: cada elemento cambia de posición, tamaño u opacidad según el tramo del scroll.
 - La ficha de la maceta abre el visor 3D (girar y acercar) y el color elegido solo tiñe el modelo.
-- «Agregar al carrito» guarda la maceta en el navegador (localStorage). La página `/carrito`, «Comprar ahora» y la compra contraentrega llegan con el módulo 4.
+- «Agregar al carrito» guarda la maceta en el navegador (localStorage).
 
 Para probarlo a mano: abre `http://localhost:5173/`, baja con la rueda por el hero (cambia Cónica → Semiesférica → Facetada), abre una maceta de la colección, prueba «Ver en 3D», cambia el color y agrega al carrito (el contador del encabezado sube).
+
+## Módulo de carrito y compra contraentrega
+
+| Método | Ruta | Quién | Qué hace |
+| --- | --- | --- | --- |
+| POST | `/api/checkout` | Cliente | Registra un pedido contraentrega: una maceta («Comprar ahora») o todo el carrito (`items`) |
+
+Reglas (en `checkout-rules.ts`, igual en frontend y backend):
+
+- Datos de entrega: nombre 3 a 100, teléfono 7 a 30 con al menos 7 dígitos, ciudad 2 a 100, dirección 10 a 350, referencia 5 a 350.
+- Cantidad de 1 a 99 por línea y como máximo 30 líneas.
+- El servidor vuelve a calcular el total con los precios de la base; si no coincide con el que vio el cliente responde 409 «Recarga la página».
+- La clave `checkout_key` evita pedidos duplicados: un reintento devuelve el mismo pedido.
+- Solo compran cuentas de cliente; el administrador ve un aviso para entrar como cliente.
+- Cada pedido deja un mensaje automático con el resumen (tabla `request_events`), que se verá en el módulo de pedidos.
+
+Para probarlo a mano: con una cuenta de cliente, abre una maceta y usa «Comprar ahora», o agrega varias al carrito y entra a `/carrito` → «Finalizar compra». Sin sesión, el formulario te lleva a crear cuenta y vuelve a la compra.
 
 ## Pruebas
 
@@ -145,7 +162,7 @@ cd frontend && npm test
 
 ### Postman
 
-Importa las colecciones de `postman/` (cuentas, productos y tienda). Postman guarda la
+Importa las colecciones de `postman/` (cuentas, productos, tienda y carrito). Postman guarda la
 cookie de sesión automáticamente entre peticiones.
 
 Las peticiones POST y PATCH deben llevar el encabezado

@@ -56,6 +56,17 @@ export const ProductModel = {
     return rows[0] ? toProduct(rows[0]) : null;
   },
 
+  /** Productos a la venta para una compra; los bloquea en lectura hasta terminar. */
+  async findForCheckout(ids: string[], db: Db): Promise<Product[]> {
+    if (!ids.length) return [];
+    const [rows] = await db.query<RowDataPacket[]>(
+      `SELECT ${COLUMNS} FROM products
+       WHERE id IN (?) AND active = TRUE AND demo = FALSE ORDER BY id LOCK IN SHARE MODE`,
+      [ids],
+    );
+    return rows.map(toProduct);
+  },
+
   async names(db: Db): Promise<{ id: string; name: string }[]> {
     const [rows] = await db.query<RowDataPacket[]>("SELECT id, name FROM products");
     return rows as { id: string; name: string }[];

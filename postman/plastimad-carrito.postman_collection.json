@@ -1,0 +1,184 @@
+{
+  "info": {
+    "name": "PLASTIMAD - Carrito y compra contraentrega",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Módulo 4. Primero ejecuta «Entrar como cliente» (cambia el correo y la contraseña por los de una cuenta de cliente). Todas las peticiones POST llevan Origin: http://localhost:5173."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000/api"
+    },
+    {
+      "key": "email",
+      "value": "cliente@correo.com"
+    },
+    {
+      "key": "password",
+      "value": "claveSegura123!"
+    }
+  ],
+  "item": [
+    {
+      "name": "Entrar como cliente",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('sesión de cliente', () => pm.expect(pm.response.json().user.role).to.eql('customer'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Comprar ahora (una maceta)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          }
+        ],
+        "url": "{{baseUrl}}/checkout",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"product_id\": \"3cc67eb1-e5b8-4fc8-9d4f-100000000002\",\n  \"color\": \"Tomate\",\n  \"quantity\": 2,\n  \"checkout_key\": \"{{$guid}}\",\n  \"payment_method\": \"cod\",\n  \"delivery\": {\n    \"full_name\": \"Ana Pérez\",\n    \"phone\": \"099 123 4567\",\n    \"city\": \"Quito\",\n    \"address\": \"Av. Amazonas N24 y Colón, edificio Azul\",\n    \"reference\": \"Frente al parque\"\n  }\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('pedido registrado', () => {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().total_cents).to.eql(7000);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Carrito completo",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          }
+        ],
+        "url": "{{baseUrl}}/checkout",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"items\": [\n    {\n      \"product_id\": \"3cc67eb1-e5b8-4fc8-9d4f-100000000002\",\n      \"color\": \"Tomate\",\n      \"quantity\": 2\n    },\n    {\n      \"product_id\": \"3cc67eb1-e5b8-4fc8-9d4f-100000000003\",\n      \"color\": \"Celeste\",\n      \"quantity\": 1\n    }\n  ],\n  \"expected_total_cents\": 9200,\n  \"checkout_key\": \"{{$guid}}\",\n  \"payment_method\": \"cod\",\n  \"delivery\": {\n    \"full_name\": \"Ana Pérez\",\n    \"phone\": \"099 123 4567\",\n    \"city\": \"Quito\",\n    \"address\": \"Av. Amazonas N24 y Colón, edificio Azul\",\n    \"reference\": \"Frente al parque\"\n  }\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('pedido del carrito', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Total desactualizado (409)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          }
+        ],
+        "url": "{{baseUrl}}/checkout",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"items\": [\n    {\n      \"product_id\": \"3cc67eb1-e5b8-4fc8-9d4f-100000000002\",\n      \"color\": \"Tomate\",\n      \"quantity\": 1\n    }\n  ],\n  \"expected_total_cents\": 100,\n  \"checkout_key\": \"{{$guid}}\",\n  \"payment_method\": \"cod\",\n  \"delivery\": {\n    \"full_name\": \"Ana Pérez\",\n    \"phone\": \"099 123 4567\",\n    \"city\": \"Quito\",\n    \"address\": \"Av. Amazonas N24 y Colón, edificio Azul\",\n    \"reference\": \"Frente al parque\"\n  }\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('pide recargar', () => {",
+              "  pm.response.to.have.status(409);",
+              "  pm.expect(pm.response.json().error).to.include('Recarga la página');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Teléfono inválido (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          }
+        ],
+        "url": "{{baseUrl}}/checkout",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"product_id\": \"3cc67eb1-e5b8-4fc8-9d4f-100000000002\",\n  \"color\": \"Tomate\",\n  \"quantity\": 1,\n  \"checkout_key\": \"{{$guid}}\",\n  \"payment_method\": \"cod\",\n  \"delivery\": {\n    \"full_name\": \"Ana Pérez\",\n    \"phone\": \"abc\",\n    \"city\": \"Quito\",\n    \"address\": \"Av. Amazonas N24 y Colón, edificio Azul\",\n    \"reference\": \"Frente al parque\"\n  }\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('valida el teléfono', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

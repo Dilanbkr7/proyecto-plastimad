@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { dimensions, money, planterColors, productModelUrl, productSize } from "../../services/catalog";
 import type { Product } from "../../types/product";
 import { Icon } from "../Icons";
+import { CommercialContact } from "./CommercialContact";
 import { ProductColorPreview } from "./ProductColorPreview";
 import { useCart } from "./useCart";
 import s from "./PlanterProductDetail.module.css";
@@ -18,18 +19,21 @@ export function PlanterProductDetail({
   onClose,
   initialColor = "Negro carbón",
   initialQuantity = 1,
+  initialBuy = false,
   initialView = "photo",
 }: {
   product: Product | null;
   onClose: () => void;
   initialColor?: string;
   initialQuantity?: number;
+  initialBuy?: boolean;
   initialView?: DetailView;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [color, setColor] = useState(initialColor);
   const [quantity, setQuantity] = useState(initialQuantity);
   const [view, setView] = useState<DetailView>(initialView);
+  const [buy, setBuy] = useState(initialBuy);
   const [cartNotice, setCartNotice] = useState("");
   const cart = useCart();
   useEffect(() => {
@@ -129,6 +133,7 @@ export function PlanterProductDetail({
                       aria-pressed={activeColor === name}
                       onClick={() => {
                         setColor(name);
+                        setBuy(false);
                         setCartNotice("");
                       }}
                     >
@@ -173,7 +178,16 @@ export function PlanterProductDetail({
                   }
                 />
               </label>
-              {/* «Comprar ahora» y el formulario contraentrega llegan con el módulo 4 (carrito y compra). */}
+              <button
+                type="button"
+                className={s.primary}
+                onClick={() => {
+                  setBuy(true);
+                  setCartNotice("");
+                }}
+              >
+                Comprar ahora <Icon />
+              </button>
               <button
                 type="button"
                 className={s.secondary}
@@ -181,6 +195,7 @@ export function PlanterProductDetail({
                   try {
                     cart.add({ product_id: product.id, color: activeColor, quantity });
                     setCartNotice("Maceta agregada al carrito.");
+                    setBuy(false);
                   } catch (error) {
                     setCartNotice(error instanceof Error ? error.message : "No pudimos agregar la maceta.");
                   }
@@ -195,6 +210,15 @@ export function PlanterProductDetail({
                     Ver mi carrito ({cart.count}) ↗
                   </Link>
                 </p>
+              )}
+              {buy && (
+                <CommercialContact
+                  key={`${product.id}:${activeColor}:${quantity}`}
+                  product={product}
+                  color={activeColor}
+                  quantity={quantity}
+                  published
+                />
               )}
             </aside>
           </div>

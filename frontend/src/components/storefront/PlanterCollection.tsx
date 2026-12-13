@@ -41,9 +41,9 @@ export function PlanterCollection() {
   const [params] = useSearchParams();
   const products = collectionProducts(catalog.data?.products || []);
   const count = countWords[products.length];
-  // Desde el catálogo se llega con ?producto=<id>&vista=producto|3d para abrir la ficha.
+  // Desde el catálogo (?vista=producto|3d) o al volver de iniciar sesión (?comprar=1) se abre la ficha.
   const returning =
-    !returnDismissed && ["3d", "producto"].includes(params.get("vista") || "")
+    !returnDismissed && (params.get("comprar") === "1" || ["3d", "producto"].includes(params.get("vista") || ""))
       ? products.find((p) => p.id === params.get("producto")) || null
       : null;
   const displayed = selected || returning;
@@ -113,6 +113,7 @@ export function PlanterCollection() {
       <PlanterProductDetail
         key={`${displayed?.id || "closed"}-${Boolean(!selected && returning)}`}
         product={displayed}
+        initialBuy={Boolean(!selected && returning && params.get("comprar") === "1")}
         initialView={!selected && returning && params.get("vista") === "3d" ? "3d" : "photo"}
         initialColor={!selected && returning ? params.get("color") || "Negro carbón" : undefined}
         initialQuantity={
