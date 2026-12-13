@@ -1,0 +1,153 @@
+# PLASTIMAD
+
+Tienda de macetas de madera plástica reciclada con vista 3D.
+
+- **frontend/**: React + TypeScript + Vite.
+- **backend/**: Node.js + Express + TypeScript, arquitectura MVC por capas.
+- **database/schema.sql**: modelo relacional en MySQL.
+- **postman/**: colección para probar la API.
+
+## Requisitos
+
+- Node.js 20.6 o superior
+- MySQL 8.0.16 o superior
+
+## Puesta en marcha
+
+### 1. Base de datos y backend
+
+```bash
+cd backend
+npm install
+cp .env.example .env      # en Windows: copy .env.example .env
+```
+
+Edita `backend/.env` con el usuario y la contraseña de tu MySQL, y define
+`ADMIN_EMAIL`, `ADMIN_NAME` y `ADMIN_PASSWORD` (mínimo 12 caracteres).
+
+```bash
+npm run db:setup       # crea la base "plastimad" y sus tablas
+npm run admin:create   # crea la cuenta de administrador
+npm run db:seed        # carga las 6 macetas base
+npm run dev            # API en http://localhost:4000/api
+```
+
+### 2. Frontend
+
+En otra terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev            # http://localhost:5173
+```
+
+En desarrollo, Vite envía las llamadas a `/api` al backend (puerto 4000).
+
+## Estructura del backend (MVC)
+
+| Carpeta | Capa | Qué hace |
+| --- | --- | --- |
+| `src/models/` | Modelo | Consultas SQL a MySQL, una por tabla |
+| `src/services/` | Modelo (reglas) | Reglas del negocio: registro, sesiones, roles |
+| `src/controllers/` | Controlador | Recibe la petición, valida y responde JSON |
+| `src/routes/` | Rutas | Asocia cada URL con su controlador |
+| `src/middlewares/` | | Sesión, roles, origen permitido y errores |
+| `src/utils/` | | Contraseñas (scrypt), cookies y validaciones |
+
+La vista es el frontend en React, que consume la API en JSON.
+
+## Módulo de cuentas
+
+| Método | Ruta | Quién | Qué hace |
+| --- | --- | --- | --- |
+| GET | `/api/auth/session` | Todos | Usuario de la sesión actual o `null` |
+| POST | `/api/auth/register` | Todos | Crea un cliente e inicia su sesión |
+| POST | `/api/auth/login` | Todos | Inicia sesión |
+| POST | `/api/auth/logout` | Todos | Cierra la sesión |
+| POST | `/api/auth/forgot` | Todos | Envía el enlace para restablecer la contraseña |
+| POST | `/api/auth/reset` | Todos | Nueva contraseña con el enlace (un solo uso, 30 minutos) |
+| POST | `/api/auth/profile` | Con sesión | Cambia nombre, teléfono y empresa |
+| POST | `/api/auth/password` | Con sesión | Cambia la contraseña y cierra las sesiones |
+| GET | `/api/users` | Administrador | Lista cuentas con registro y último acceso |
+| PATCH | `/api/users/:id` | Administrador | Cambia el nombre o activa/desactiva una cuenta |
+
+Reglas:
+
+- Las contraseñas tienen al menos 12 caracteres y se guardan con scrypt y sal.
+- La sesión es una cookie `httpOnly` de 7 días; en la base solo se guarda el hash del token.
+- El registro público siempre crea clientes. El administrador se crea con `npm run admin:create`.
+- La cuenta del administrador no se puede desactivar. Una cuenta desactivada no puede ingresar.
+- Hay límite de intentos: 10 inicios de sesión fallidos por correo cada 15 minutos.
+- La tabla `audit` registra `user.created`, `auth.login`, `user.activate` y `user.deactivate`.
+
+Páginas: `/acceso`, `/registro`, `/recuperar`, `/restablecer`, `/panel` (cliente) y `/admin` (administrador).
+
+### Recuperar contraseña
+
+Configura `SMTP_*` en `backend/.env` para enviar el correo de verdad (con Gmail
+usa una contraseña de aplicación). En desarrollo, si lo dejas vacío, el correo
+no se envía: se guarda como archivo en `backend/.data/mail/` y la consola del
+backend muestra su ruta; abre el archivo y copia el enlace en el navegador.
+
+## Módulo de productos
+
+| Método | Ruta | Quién | Qué hace |
+| --- | --- | --- | --- |
+| GET | `/api/products` | Todos | Catálogo de la tienda (activos) |
+| GET | `/api/products?all=true` | Administrador | Catálogo completo |
+| POST | `/api/products` | Administrador | Crea un producto |
+| PATCH | `/api/products/:id` | Administrador | Edita un producto |
+| DELETE | `/api/products/:id` | Administrador | Elimina un producto (no las 6 base) |
+| GET | `/api/products/:id/image` o `/model` | Todos | Foto o modelo 3D subido |
+| PUT | `/api/products/:id/image` o `/model` | Administrador | Sube la foto o el modelo (bytes del archivo) |
+
+Reglas (en `product-rules.ts`, igual en frontend y backend):
+
+- Nombre de 3 a 60 caracteres, único sin importar tildes, mayúsculas ni espacios (409 si se repite).
+- Descripción de 20 a 800 caracteres. Categoría de 2 a 40.
+- Precio por unidad mayor que 0 y hasta $300, guardado en centavos. Incluye IVA y transporte.
+- Tamaños: Pequeña (hasta 50 cm de ancho), Mediana (51 a 70) y Grande (más de 70).
+- Foto JPG, PNG o WebP; modelo `.glb` en Negro carbón, comprimido en el navegador antes de subir (máximo 5 MB comprimido). Ambos se guardan en la tabla `product_media`.
+- Los colores (Negro carbón, Tomate, Verde naturaleza, Celeste) solo se eligen cuando hay modelo 3D y solo tiñen el modelo; la foto no se pinta.
+- Al eliminar, los pedidos guardan una copia del producto en `product_snapshot`. Las 6 macetas base no se pueden eliminar.
+
+Para probarlo a mano: entra como administrador a `/admin`, pestaña «Productos», y usa «+ Nuevo producto».
+
+## Módulo de tienda pública y 3D
+
+| Ruta del navegador | Qué muestra |
+| --- | --- |
+| `/` | Portada: hero con scroll, colección, nuestra historia, asesoría y preguntas frecuentes |
+| `/catalogo` | Catálogo completo con «Ver maceta y comprar» y «Ver en 3D» |
+| `/experiencia` | Recorrido del basurero de plástico reciclado |
+
+| Método | Ruta | Quién | Qué hace |
+| --- | --- | --- | --- |
+| GET | `/api/storefront` | Todos | Producto destacado de la portada (o la Semiesférica de respaldo) |
+
+Cómo está hecha la animación (sin GSAP ni Lenis, solo el stack de la tesis):
+
+- La escena del hero es un `Canvas` de React Three Fiber; `useFrame` mueve cámara, opacidad, altura y giro de las tres macetas según el avance del scroll. Las fotos se cargan con `useTexture` de Drei.
+- El avance se lee del scroll nativo de la página (`getBoundingClientRect`) y se suaviza en cada cuadro con `requestAnimationFrame` (`src/services/motion.ts`). Un giro de rueda o un deslizamiento avanza una escena completa y, al soltar, se acomoda en la escena más cercana.
+- La historia y la página `/experiencia` usan la misma utilidad: cada elemento cambia de posición, tamaño u opacidad según el tramo del scroll.
+- La ficha de la maceta abre el visor 3D (girar y acercar) y el color elegido solo tiñe el modelo.
+- «Agregar al carrito» guarda la maceta en el navegador (localStorage). La página `/carrito`, «Comprar ahora» y la compra contraentrega llegan con el módulo 4.
+
+Para probarlo a mano: abre `http://localhost:5173/`, baja con la rueda por el hero (cambia Cónica → Semiesférica → Facetada), abre una maceta de la colección, prueba «Ver en 3D», cambia el color y agrega al carrito (el contador del encabezado sube).
+
+## Pruebas
+
+```bash
+cd backend && npm test
+cd frontend && npm test
+```
+
+### Postman
+
+Importa las colecciones de `postman/` (cuentas, productos y tienda). Postman guarda la
+cookie de sesión automáticamente entre peticiones.
+
+Las peticiones POST y PATCH deben llevar el encabezado
+`Origin: http://localhost:5173` (ya viene en la colección); sin él, la API
+responde 403 como protección contra solicitudes de otros sitios.

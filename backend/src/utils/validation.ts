@@ -1,0 +1,139 @@
+import { HttpError } from "./http-error.js";
+
+/** Error de validación: responde 400 con los primeros problemas encontrados. */
+export class ValidationError extends HttpError {
+  constructor(issues: string[]) {
+    super(400, `Revisa los campos: ${issues.slice(0, 3).join("; ")}`);
+  }
+}
+
+type Body = Record<string, unknown>;
+
+function asBody(value: unknown): Body {
+  if (!value || typeof value !== "object" || Array.isArray(value))
+    throw new HttpError(400, "Solicitud inválida.");
+  return value as Body;
+}
+
+function text(
+  body: Body,
+  field: string,
+  min: number,
+  max: number,
+  issues: string[],
+) {
+  const raw = body[field] ?? (min === 0 ? "" : undefined);
+  if (typeof raw !== "string") {
+    issues.push(`${field}: es obligatorio`);
+    return "";
+  }
+  const value = raw.trim();
+  if (value.length < min) issues.push(`${field}: debe tener al menos ${min} caracteres`);
+  else if (value.length > max) issues.push(`${field}: debe tener como máximo ${max} caracteres`);
+  return value;
+}
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function email(body: Body, issues: string[]) {
+  const raw = body.email;
+  const value = typeof raw === "string" ? raw.trim().toLowerCase() : "";
+  if (!EMAIL.test(value) || value.length > 200)
+    issues.push("email: correo electrónico no válido");
+  return value;
+}
+
+/** Contraseña nueva: 12 a 128 caracteres (sin recortar espacios). */
+function newPassword(body: Body, field: string, issues: string[]) {
+  const value = body[field];
+  if (typeof value !== "string" || value.length < 12)
+    issues.push(`${field}: La contraseña debe tener al menos 12 caracteres.`);
+  else if (value.length > 128)
+    issues.push(`${field}: debe tener como máximo 128 caracteres`);
+  return typeof value === "string" ? value : "";
+}
+
+/** Contraseña ya existente: solo se exige que no esté vacía. */
+function anyPassword(body: Body, field: string, issues: string[]) {
+  const value = body[field];
+  if (typeof value !== "string" || value.length < 1 || value.length > 128)
+    issues.push(`${field}: es obligatorio`);
+  return typeof value === "string" ? value : "";
+}
+
+function done<T>(issues: string[], value: T): T {
+  if (issues.length) throw new ValidationError(issues);
+  return value;
+}
+
+export function parseRegistration(input: unknown) {
+  const body = asBody(input);
+  const issues: string[] = [];
+  return done(issues, {
+    name: text(body, "name", 2, 100, issues),
+    email: email(body, issues),
+    password: newPassword(body, "password", issues),
+  });
+}
+
+export function parseLogin(input: unknown) {
+  const body = asBody(input);
+  const issues: string[] = [];
+  return done(issues, {
+    email: email(body, issues),
+    password: anyPassword(body, "password", issues),
+  });
+}
+
+export function parseProfile(input: unknown) {
+  const body = asBody(input);
+  const issues: string[] = [];
+  return done(issues, {
+    name: text(body, "name", 2, 100, issues),
+    phone: text(body, "phone", 0, 40, issues),
+    company: text(body, "company", 0, 120, issues),
+  });
+}
+
+export function parsePasswordChange(input: unknown) {
+  const body = asBody(input);
+  const issues: string[] = [];
+  return done(issues, {
+    current: anyPassword(body, "current", issues),
+    password: newPassword(body, "password", issues),
+  });
+}
+
+export function parseUserUpdate(input: unknown) {
+  const body = asBody(input);
+  const issues: string[] = [];
+  const name = text(body, "name", 2, 100, issues);
+  if (typeof body.active !== "boolean") issues.push("active: debe ser verdadero o falso");
+  return done(issues, { name, active: body.active === true });
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function parseUuid(value: unknown) {
+  if (typeof value !== "string" || !UUID.test(value))
+    throw new ValidationError(["id: identificador no válido"]);
+  return value;
+}
+
+export function parseForgot(input: unknown) {
+  const body = asBody(input);
+  const issues: string[] = [];
+  return done(issues, { email: email(body, issues) });
+}
+
+export function parseReset(input: unknown) {
+  const body = asBody(input);
+  const issues: string[] = [];
+  const value = body.token;
+  if (typeof value !== "string" || !/^[a-f0-9]{64}$/.test(value))
+    issues.push("token: enlace no válido");
+  return done(issues, {
+    token: typeof value === "string" ? value : "",
+    password: newPassword(body, "password", issues),
+  });
+}

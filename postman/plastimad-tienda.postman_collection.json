@@ -1,0 +1,68 @@
+{
+  "info": {
+    "name": "PLASTIMAD - Tienda pública",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Módulo 3. No requiere sesión. Arranca el backend con npm run dev (puerto 4000)."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000/api"
+    },
+    {
+      "key": "productId",
+      "value": "3cc67eb1-e5b8-4fc8-9d4f-100000000002"
+    }
+  ],
+  "item": [
+    {
+      "name": "Portada: producto destacado",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/storefront"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 y producto', () => {",
+              "  pm.response.to.have.status(200);",
+              "  const d = pm.response.json();",
+              "  pm.expect(d.product.name).to.be.a('string');",
+              "  pm.expect(d.published).to.be.a('boolean');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Colección pública (activas)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/products"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('solo activas', () => {",
+              "  pm.response.to.have.status(200);",
+              "  pm.response.json().products.forEach(p => pm.expect(p.active).to.eql(true));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Modelo 3D de un producto subido (404 si no existe)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/products/{{productId}}/model"
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+import { Router } from "express";
+import { authRoutes } from "./auth.routes.js";
+import { productsRoutes } from "./products.routes.js";
+import { storefrontRoutes } from "./storefront.routes.js";
+import { usersRoutes } from "./users.routes.js";
+
+export const apiRoutes = Router();
+
+apiRoutes.use("/auth", authRoutes);
+apiRoutes.use("/users", usersRoutes);
+apiRoutes.use("/products", productsRoutes);
+apiRoutes.use("/storefront", storefrontRoutes);
