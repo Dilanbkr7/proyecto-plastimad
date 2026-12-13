@@ -37,7 +37,7 @@ export function money(cents: number) {
 export function dimensions(p: Product) {
   if (p.length_cm && p.width_cm)
     return p.height_cm
-      ? `${p.width_cm} × ${p.length_cm} × ${p.height_cm} cm (ancho × profundidad × alto)${p.sizes.some((size) => /referencial/i.test(size)) ? " · referencial" : ""}`
+      ? `${p.width_cm} × ${p.length_cm} × ${p.height_cm} cm (ancho × profundidad × alto)`
       : `Base de ${p.width_cm} × ${p.length_cm} cm (ancho × profundidad) · altura por confirmar`;
   return "Medidas por confirmar con el equipo comercial";
 }
@@ -71,7 +71,7 @@ export const brochurePlanter: Product = {
   id: planterCollection[0].id,
   name: "Semiesférica",
   description:
-    "Una silueta baja y redondeada, de boca amplia y líneas suaves. Su acabado de textura visible destaca el follaje y aporta equilibrio visual a patios, terrazas y composiciones de jardín. Medidas referenciales del prototipo, por confirmar con el equipo.",
+    "Una silueta baja y redondeada, de boca amplia y líneas suaves. Su acabado de textura visible destaca el follaje y aporta equilibrio visual a patios, terrazas y composiciones de jardín. Medidas aproximadas.",
   category: "Macetas",
   price_cents: 2500,
   length_cm: 80,
@@ -79,7 +79,7 @@ export const brochurePlanter: Product = {
   height_cm: 35,
   unit: "unidad",
   colors: ["Negro carbón", "Tomate", "Celeste"],
-  sizes: ["Medidas referenciales del prototipo"],
+  sizes: ["Medidas por confirmar"],
   model_url: "",
   image_url: "/images/coleccion/semiesferica.webp",
   active: true,

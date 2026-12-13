@@ -16,7 +16,7 @@ export const brochurePlanter: Product = {
   height_cm: base.height_cm,
   unit: "unidad",
   colors: ["Negro carbón", "Tomate", "Celeste"],
-  sizes: ["Medidas referenciales del prototipo"],
+  sizes: ["Medidas por confirmar"],
   model_url: "",
   image_url: "/images/coleccion/semiesferica.webp",
   active: true,

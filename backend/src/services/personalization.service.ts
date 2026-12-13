@@ -14,7 +14,7 @@ import { checkPhoto, finishEdit, hfEditor, startEdit } from "./huggingface.servi
 import { limit } from "./rate-limit.service.js";
 
 /** Espera máxima por consulta al editor de Hugging Face. */
-const EDITOR_WAIT_MS = 32000;
+const EDITOR_WAIT_MS = 20000;
 
 async function catalog() {
   return buildPersonalizationCatalog(await ProductModel.list(false));
@@ -63,9 +63,7 @@ export const PersonalizationService = {
         ? "Pronto podrás personalizar tu espacio con nuestras macetas."
         : !available
           ? "Pronto podrás personalizar tu espacio con nuestras macetas."
-          : simulated
-            ? "Modo de prueba: la propuesta muestra tu misma foto."
-            : "Elige tu maceta y su color, o deja que te sorprendamos.",
+          : "Elige un color o deja que te sorprendamos con un modelo y color al azar.",
     };
   },
 

@@ -1,0 +1,22 @@
+# Publicación del frontend en Netlify.
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Las llamadas a /api se envían al backend publicado en Render.
+# Si tu servicio de Render tiene otro nombre, cambia la dirección aquí.
+[[redirects]]
+  from = "/api/*"
+  to = "https://plastimad-api.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+# Las rutas de React (/catalogo, /panel, /carrito…) abren la misma página.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

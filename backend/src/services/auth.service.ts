@@ -27,7 +27,13 @@ export const AuthService = {
     const passwordHash = await hashPassword(input.password);
     const id = randomUUID();
     return transaction(async (db) => {
-      await UserModel.create({ id, name: input.name, email: input.email, passwordHash, role }, db);
+      try {
+        await UserModel.create({ id, name: input.name, email: input.email, passwordHash, role }, db);
+      } catch (error) {
+        if ((error as { code?: string }).code === "ER_DUP_ENTRY")
+          throw new HttpError(409, "Ya existe una cuenta con este correo. Inicia sesión o recupera tu contraseña.");
+        throw error;
+      }
       await AuditModel.record("user.created", id, id, db);
       const user = await UserModel.findById(id, db);
       if (!user) throw new HttpError(500, "No se pudo crear la cuenta.");

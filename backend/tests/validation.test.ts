@@ -22,7 +22,7 @@ describe("validación de cuentas", () => {
 
   it("rechaza correos no válidos y nombres demasiado cortos", () => {
     expect(() => parseRegistration({ name: "A", email: "ana", password: "clavesegura123" })).toThrow(
-      /name: .*email:/,
+      /Nombre: .*Correo electrónico:/,
     );
   });
 
@@ -36,7 +36,7 @@ describe("validación de cuentas", () => {
   });
 
   it("la gestión de usuarios exige active booleano y un id UUID", () => {
-    expect(() => parseUserUpdate({ name: "Ana", active: "si" })).toThrow(/active/);
+    expect(() => parseUserUpdate({ name: "Ana", active: "si" })).toThrow(/Estado/);
     expect(() => parseUuid("123")).toThrow(/id/);
     expect(parseUuid("c8ecfd22-c558-4dcc-955d-19a9cbcbaa5d")).toBe(
       "c8ecfd22-c558-4dcc-955d-19a9cbcbaa5d",

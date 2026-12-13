@@ -57,7 +57,7 @@ describe("reglas del catálogo", () => {
   it("precio máximo de 300 dólares por unidad", () => {
     expect(parseProduct({ ...base, price_cents: 30000 }).price_cents).toBe(30000);
     expect(() => parseProduct({ ...base, price_cents: 30001 })).toThrow(/300/);
-    expect(() => parseProduct({ ...base, price_cents: 0 })).toThrow(/price_cents/);
+    expect(() => parseProduct({ ...base, price_cents: 0 })).toThrow(/Precio/);
   });
 
   it("solo acepta fotos y modelos de las carpetas del sistema o subidos al panel", () => {
@@ -65,7 +65,7 @@ describe("reglas del catálogo", () => {
       "/models/coleccion/conica.glb",
     );
     expect(() => parseProduct({ ...base, price_cents: 100, image_url: "https://otro.com/x.png" })).toThrow(
-      /image_url/,
+      /Fotografía/,
     );
   });
 

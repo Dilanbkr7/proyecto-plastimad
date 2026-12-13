@@ -53,14 +53,14 @@ export const normalize = (text: string) =>
 
 export function priceLabel(p: Product) {
   return p.price_cents
-    ? `${money(p.price_cents)} por ${p.unit}${p.demo ? " · demostración" : " · referencial"}`
+    ? `${money(p.price_cents)} por ${p.unit}`
     : "Precio a consultar";
 }
 
 export function dimensions(p: Product) {
   if (p.length_cm && p.width_cm)
     return p.height_cm
-      ? `${p.width_cm} × ${p.length_cm} × ${p.height_cm} cm (ancho × profundidad × alto)${p.sizes.some((size) => /referencial/i.test(size)) ? " · referencial" : ""}`
+      ? `${p.width_cm} × ${p.length_cm} × ${p.height_cm} cm (ancho × profundidad × alto)`
       : `Base de ${p.width_cm} × ${p.length_cm} cm (ancho × profundidad) · altura por confirmar`;
   return p.sizes.length ? p.sizes.join(", ") : "Medidas por confirmar con el equipo comercial";
 }

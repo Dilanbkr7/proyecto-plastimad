@@ -83,7 +83,7 @@ describe("Personaliza tu espacio", () => {
     const calls = mockApi();
     renderAt("/", <Route path="/" element={<PlanterPersonalization />} />);
     await choosePhoto();
-    fireEvent.click(screen.getByRole("radio", { name: products[1].name }));
+    expect(screen.queryByText("Elige tu maceta")).toBeNull();
     fireEvent.click(screen.getByRole("radio", { name: /Tomate/ }));
     expect(screen.queryByText(/Hugging Face|Qwen/)).toBeNull();
     const button = screen.getByRole("button", { name: /Personalizar mi espacio/ }) as HTMLButtonElement;
@@ -95,9 +95,8 @@ describe("Personaliza tu espacio", () => {
     expect(JSON.parse(String((post?.body as FormData).get("preference")))).toEqual({
       mode: "selected",
       color: "Tomate",
-      product_id: products[1].id,
     });
-    expect(screen.getByRole("button", { name: /Generar otra propuesta/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Probar otra maceta/ })).toBeTruthy();
     const product = screen.getByText("LA MACETA DE TU PROPUESTA").closest("article")!;
     expect(within(product).getByRole("heading", { name: products[1].name })).toBeTruthy();
     expect(within(product).getByText("$35,00")).toBeTruthy();

@@ -33,11 +33,9 @@ function parsePreferences(form: FormData) {
   try {
     const preference = JSON.parse(String(form.get("preference"))) as ColorPreference;
     const excluded = JSON.parse(String(form.get("excluded") || "[]")) as unknown;
-    const validProduct = preference?.product_id === undefined || UUID.test(String(preference.product_id));
     const validPreference =
-      validProduct &&
-      (preference?.mode === "auto" ||
-        (preference?.mode === "selected" && personalizationColors.some((c) => c.name === preference.color)));
+      preference?.mode === "auto" ||
+      (preference?.mode === "selected" && personalizationColors.some((c) => c.name === preference.color));
     if (
       !validPreference ||
       !Array.isArray(excluded) ||
@@ -47,16 +45,12 @@ function parsePreferences(form: FormData) {
       throw new Error();
     return {
       preference: (preference.mode === "auto"
-        ? { mode: "auto", ...(preference.product_id ? { product_id: preference.product_id } : {}) }
-        : {
-            mode: "selected",
-            color: preference.color,
-            ...(preference.product_id ? { product_id: preference.product_id } : {}),
-          }) as ColorPreference,
+        ? { mode: "auto" }
+        : { mode: "selected", color: preference.color }) as ColorPreference,
       excluded: excluded as string[],
     };
   } catch {
-    throw new HttpError(400, "Revisa la maceta y el color seleccionados y vuelve a intentar.");
+    throw new HttpError(400, "Revisa el color seleccionado y vuelve a intentar.");
   }
 }
 

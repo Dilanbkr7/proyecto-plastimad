@@ -1,9 +1,48 @@
 import { HttpError } from "./http-error.js";
 
+/** Nombre de cada campo tal como lo ve el cliente en los formularios. */
+const FIELD_LABELS: Record<string, string> = {
+  name: "Nombre",
+  email: "Correo electrónico",
+  password: "Contraseña",
+  current_password: "Contraseña actual",
+  phone: "Teléfono",
+  company: "Empresa",
+  description: "Descripción",
+  category: "Categoría",
+  price_cents: "Precio",
+  colors: "Colores",
+  sizes: "Medidas",
+  model_url: "Modelo 3D",
+  image_url: "Fotografía",
+  active: "Estado",
+  demo: "Exhibición",
+  featured: "Destacado",
+  length_cm: "Profundidad",
+  width_cm: "Ancho",
+  height_cm: "Alto",
+  status: "Estado",
+  rating: "Calificación",
+  message: "Mensaje",
+  internal: "Nota interna",
+  subject: "Asunto",
+  response: "Respuesta",
+  kind: "Tipo de mensaje",
+  token: "Enlace",
+};
+
+/** Cambia «email: …» por «Correo electrónico: …» para que el mensaje se entienda. */
+export function readableIssue(issue: string) {
+  const match = issue.match(/^([a-z_]+): (.*)$/);
+  if (!match) return issue;
+  const label = FIELD_LABELS[match[1]];
+  return label ? `${label}: ${match[2]}` : issue;
+}
+
 /** Error de validación: responde 400 con los primeros problemas encontrados. */
 export class ValidationError extends HttpError {
   constructor(issues: string[]) {
-    super(400, `Revisa los campos: ${issues.slice(0, 3).join("; ")}`);
+    super(400, `Revisa los campos: ${issues.slice(0, 3).map(readableIssue).join("; ")}`);
   }
 }
 

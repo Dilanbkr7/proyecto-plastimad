@@ -27,7 +27,7 @@ try {
           item.price_cents,
           JSON.stringify(BASE_COLORS),
           JSON.stringify([
-            `${item.length_cm} × ${item.width_cm} × ${item.height_cm} cm · referencial del prototipo`,
+            `${item.length_cm} × ${item.width_cm} × ${item.height_cm} cm`,
           ]),
           `/models/coleccion/${item.slug}.glb`,
           `/images/coleccion/${item.slug}.webp`,

@@ -216,10 +216,9 @@ Para probarlo a mano: entra como administrador a `/admin` → «Base de datos» 
 | POST | `/api/assistant` | Público | Asistente de la tienda: responde con los datos publicados del catálogo |
 | GET | `/api/analyses/:id/image` | Dueño o administrador | Imagen de la propuesta guardada con un pedido |
 
-- «Personaliza tu espacio»: el cliente sube una foto, elige la maceta (o al azar) y el color negro carbón,
-  tomate o celeste (o al azar), y el editor Qwen de Hugging Face coloca una sola maceta del catálogo en su foto.
-  Con la maceta al azar, «Probar otra maceta» recorre las demás sin repetir hasta «Volver a explorar».
-  En `preference` se puede enviar `product_id` para pedir una maceta concreta.
+- «Personaliza tu espacio»: el cliente sube una foto, elige negro carbón, tomate o celeste (o modelo y color al
+  azar) y el editor Qwen de Hugging Face coloca una sola maceta del catálogo en su foto. «Probar otra maceta»
+  recorre las demás sin repetir hasta «Volver a explorar».
 - El cliente solo ve textos sencillos; los detalles técnicos de Hugging Face (cuota, token) salen en la
   consola del backend.
 - «Comprar esta maceta» abre la compra contraentrega; la imagen de la propuesta queda guardada con el pedido
@@ -239,6 +238,33 @@ Las pruebas automáticas nunca llaman a Hugging Face (usan respuestas simuladas)
 
 Para probarlo a mano: con `HF_SIMULATE=true`, abre `/#analiza`, sube una foto, elige un color, marca la
 autorización y pulsa «Personalizar mi espacio». Luego «Comprar esta maceta» y revisa el pedido en `/panel`.
+
+## Publicación (Netlify + Render + Railway)
+
+El frontend se publica en **Netlify**, el backend en **Render** y MySQL en **Railway**, los tres en plan
+gratis. Netlify reenvía `/api/*` al backend (`netlify.toml`), así el navegador ve un solo sitio y la sesión
+funciona igual que en tu PC.
+
+1. **MySQL en Railway:** New Project → Database → MySQL. En la pestaña *Connect* copia los datos de conexión
+   pública (host, puerto, usuario, contraseña y base). En tu PC crea `backend/.env.railway` con esos valores
+   (`DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `ADMIN_EMAIL`, `ADMIN_NAME`, `ADMIN_PASSWORD`) y ejecuta en `backend`:
+   ```
+   npx tsx --env-file=.env.railway scripts/setup-db.ts
+   npx tsx --env-file=.env.railway scripts/seed-products.ts
+   npx tsx --env-file=.env.railway scripts/create-admin.ts
+   ```
+2. **Backend en Render:** New → Blueprint → elige el repositorio (usa `render.yaml`). Completa las variables
+   que pide: `APP_URL` (la dirección de Netlify, p. ej. `https://plastimad.netlify.app`), los `DB_*` de Railway,
+   `HF_TOKEN` y los datos de correo. El servicio debe llamarse `plastimad-api`; si Render le da otra dirección,
+   cámbiala en `netlify.toml`.
+3. **Frontend en Netlify:** Add new site → Import from Git → elige el repositorio. Netlify lee `netlify.toml`
+   (carpeta `frontend`, comando `npm run build`, carpeta `dist`).
+4. **Correo (Nodemailer + Brevo):** Render gratis bloquea los puertos 587 y 465, por eso se usa Brevo por el
+   puerto 2525. En Brevo → SMTP & API copia el usuario y la clave SMTP; en Render pon `SMTP_USER`,
+   `SMTP_PASSWORD` y en `SMTP_FROM` el correo que verificaste en Brevo.
+
+En el plan gratis, Render y Railway se apagan tras unos minutos sin visitas: la primera carga después de
+una pausa puede tardar cerca de un minuto.
 
 ## Pruebas
 

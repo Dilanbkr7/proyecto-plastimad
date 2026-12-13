@@ -23,7 +23,7 @@ const planter = (id: string, name: string, price_cents: number) =>
     demo: false,
     active: true,
     colors: ["Negro carbón", "Tomate", "Celeste"],
-    sizes: ["60 × 60 × 70 cm · referencial del prototipo"],
+    sizes: ["60 × 60 × 70 cm"],
     description: "Maceta de madera plástica reciclada.",
     length_cm: 60,
     width_cm: 60,
@@ -66,8 +66,8 @@ describe("asistente de la tienda", () => {
   it("sin nombrar maceta, responde con todas las macetas de la base de datos", async () => {
     const data = await (await ask("¿Cuál es el precio y cuánto miden?")).json();
     expect(data.mode).toBe("catalog");
-    expect(data.content).toContain("Cónica: $35,00 por unidad · referencial");
-    expect(data.content).toContain("Hexagonal: $22,00 por unidad · referencial");
+    expect(data.content).toContain("Cónica: $35,00 por unidad.");
+    expect(data.content).toContain("Hexagonal: $22,00 por unidad.");
     expect(data.content).toContain("Hexagonal: 60 × 60 × 70 cm");
   });
 

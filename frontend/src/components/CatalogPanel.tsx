@@ -117,7 +117,7 @@ export function CatalogPanel({ admin = false }: { admin?: boolean }) {
                 </>
               )}
               <span className="p-product-badge">
-                {!p.active ? "INACTIVO" : p.demo ? "DEMOSTRACIÓN" : "PLASTIMAD"}
+                {!p.active ? "INACTIVO" : p.demo ? "SOLO EXHIBICIÓN" : "PLASTIMAD"}
               </span>
             </div>
             <div className="p-product-body">
@@ -134,7 +134,7 @@ export function CatalogPanel({ admin = false }: { admin?: boolean }) {
                 </strong>
                 <span>/{p.unit}</span>
               </div>
-              {p.demo && <small>Precio referencial de demostración.</small>}
+              {p.demo && <small>No se muestra en la tienda.</small>}
               <div className="p-product-actions">
                 {admin ? (
                   <button
