@@ -1006,3 +1006,23 @@
   outline: 2px solid #4f5c45;
 }
 /* dark-theme:end */
+/* Celulares angostos: la cabecera entra completa y nada se sale por la derecha. */
+.shop {
+  overflow-x: clip;
+}
+@media (max-width: 420px) {
+  .header {
+    padding: 0 3%;
+    gap: 6px;
+  }
+  .brand {
+    gap: 6px;
+    min-width: 0;
+  }
+  .brand small {
+    letter-spacing: 2px;
+  }
+  .account {
+    padding: 8px 8px;
+  }
+}

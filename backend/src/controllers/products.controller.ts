@@ -27,7 +27,7 @@ export const ProductsController = {
 
   /** POST /api/products */
   async create(req: Request, res: Response) {
-    const product = await ProductService.save(req.user!, parseProduct(req.body));
+    const product = await ProductService.save(req.user!, parseProduct(req.body, true));
     res.json({ product });
   },
 

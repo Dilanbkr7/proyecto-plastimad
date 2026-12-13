@@ -44,7 +44,7 @@ describe("panel de productos", () => {
     expect((await screen.findAllByRole("alert"))[0].textContent).toMatch(/Ya existe un producto llamado «Cónica»/);
   });
 
-  it("los cinco pasos del formulario están en orden", async () => {
+  it("los cuatro pasos del formulario están en orden", async () => {
     mockFetch({ body: { products: [] } });
     render(<CatalogPanel admin />);
     fireEvent.click(await screen.findByRole("button", { name: "+ Nuevo producto" }));
@@ -54,7 +54,6 @@ describe("panel de productos", () => {
       "2 Precio",
       "3 Tamaño y medidas",
       "4 Foto y modelo 3D",
-      "5 Publicación",
     ]);
     // Sin modelo 3D no se ofrecen colores: el producto queda en Negro carbón.
     expect(screen.queryByText("Colores disponibles")).toBeNull();

@@ -7,7 +7,14 @@ export const NAME_MAX = 60;
 export const NAME_MIN = 3;
 export const DESCRIPTION_MIN = 20;
 export const DESCRIPTION_MAX = 800;
-export const CATEGORY_MAX = 40;
+export const CATEGORY_MAX = 20;
+/** Límites para crear una maceta nueva (las 6 macetas base conservan sus textos). */
+export const NEW_NAME_MIN = 10;
+export const NEW_NAME_MAX = 30;
+export const NEW_DESCRIPTION_MIN = 10;
+export const NEW_DESCRIPTION_MAX = 40;
+/** Medida máxima de alto, ancho y profundidad, en centímetros. */
+export const MEASURE_MAX_CM = 500;
 /** Precio máximo por unidad: 200 dólares, en centavos. */
 export const PRICE_MAX_CENTS = 20000;
 /** Quejas y sugerencias: textos cortos. */
@@ -39,12 +46,14 @@ const allowedName = /^[\p{L}\p{N}][\p{L}\p{N} .,'’&()\-/+]*$/u;
 // Cinco veces la misma letra o número seguidos ("Pruebaaaaa", "holaaaaa").
 const stretched = /([\p{L}\p{N}])\1{3,}/u;
 
-export function nameProblem(raw: string): string | null {
+export function nameProblem(raw: string, isNew = false): string | null {
   const name = tidy(raw);
-  if (name.length < NAME_MIN)
-    return `El nombre debe tener al menos ${NAME_MIN} letras.`;
-  if (name.length > NAME_MAX)
-    return `El nombre es muy largo: máximo ${NAME_MAX} caracteres (ahora tiene ${name.length}).`;
+  const min = isNew ? NEW_NAME_MIN : NAME_MIN;
+  const max = isNew ? NEW_NAME_MAX : NAME_MAX;
+  if (name.length < min)
+    return `El nombre debe tener al menos ${min} caracteres.`;
+  if (name.length > max)
+    return `El nombre es muy largo: máximo ${max} caracteres (ahora tiene ${name.length}).`;
   if (!allowedName.test(name))
     return "El nombre solo puede llevar letras, números, espacios y - . , ' & ( ) /";
   if ((name.match(/\p{L}/gu) ?? []).length < 3)
@@ -56,12 +65,14 @@ export function nameProblem(raw: string): string | null {
   return null;
 }
 
-export function descriptionProblem(raw: string): string | null {
+export function descriptionProblem(raw: string, isNew = false): string | null {
   const text = tidy(raw);
-  if (text.length < DESCRIPTION_MIN)
-    return `Cuenta un poco más de la maceta: mínimo ${DESCRIPTION_MIN} caracteres.`;
-  if (text.length > DESCRIPTION_MAX)
-    return `La descripción es muy larga: máximo ${DESCRIPTION_MAX} caracteres (ahora tiene ${text.length}).`;
+  const min = isNew ? NEW_DESCRIPTION_MIN : DESCRIPTION_MIN;
+  const max = isNew ? NEW_DESCRIPTION_MAX : DESCRIPTION_MAX;
+  if (text.length < min)
+    return `Cuenta un poco más de la maceta: mínimo ${min} caracteres.`;
+  if (text.length > max)
+    return `La descripción es muy larga: máximo ${max} caracteres (ahora tiene ${text.length}).`;
   if ((text.match(/\p{L}/gu) ?? []).length < 10)
     return "La descripción debe estar escrita con palabras.";
   if (/([\p{L}\p{N}])\1{5,}/u.test(text))

@@ -12,8 +12,13 @@ import {
   CATEGORY_MAX,
   DESCRIPTION_MAX,
   DESCRIPTION_MIN,
+  MEASURE_MAX_CM,
   NAME_MAX,
   NAME_MIN,
+  NEW_DESCRIPTION_MAX,
+  NEW_DESCRIPTION_MIN,
+  NEW_NAME_MAX,
+  NEW_NAME_MIN,
   categoryProblem,
   descriptionProblem,
   duplicateOf,
@@ -86,16 +91,19 @@ export function ProductForm({
   onSaved: () => void;
 }) {
   const isNew = !product.id;
+  const nameMin = isNew ? NEW_NAME_MIN : NAME_MIN;
+  const nameMax = isNew ? NEW_NAME_MAX : NAME_MAX;
+  const descriptionMin = isNew ? NEW_DESCRIPTION_MIN : DESCRIPTION_MIN;
+  const descriptionMax = isNew ? NEW_DESCRIPTION_MAX : DESCRIPTION_MAX;
   const [nameText, setNameText] = useState(product.name);
   const [descriptionText, setDescriptionText] = useState(product.description);
   const [touched, setTouched] = useState(false);
   const nameError = touched
-    ? nameProblem(nameText) ||
-      (duplicateOf(nameText, existing, product.id)
+    ? (duplicateOf(nameText, existing, product.id)
         ? `Ya existe un producto llamado «${duplicateOf(nameText, existing, product.id)?.name}». Usa otro nombre o edita ese.`
-        : null)
+        : null) || nameProblem(nameText, isNew)
     : null;
-  const descriptionError = touched ? descriptionProblem(descriptionText) : null;
+  const descriptionError = touched ? descriptionProblem(descriptionText, isNew) : null;
   const categoryOptions = useMemo(
     () => [...new Set(["Macetas", ...categories])],
     [categories],
@@ -206,11 +214,11 @@ export function ProductForm({
     setTouched(true);
     const form0 = new FormData(event.currentTarget);
     const problem =
-      nameProblem(String(form0.get("name"))) ||
+      nameProblem(String(form0.get("name")), isNew) ||
       (duplicateOf(String(form0.get("name")), existing, product.id)
         ? "Ese nombre ya existe en el catálogo."
         : null) ||
-      descriptionProblem(String(form0.get("description"))) ||
+      descriptionProblem(String(form0.get("description")), isNew) ||
       (category === "__other"
         ? categoryProblem(String(form0.get("category_other")))
         : null);
@@ -218,7 +226,7 @@ export function ProductForm({
       setNotice(problem);
       document
         .getElementById(
-          nameProblem(String(form0.get("name"))) ||
+          nameProblem(String(form0.get("name")), isNew) ||
             duplicateOf(String(form0.get("name")), existing, product.id)
             ? "product-name"
             : "product-description",
@@ -248,8 +256,8 @@ export function ProductForm({
         .map((c) => c.name)
         .filter((name) => colors.includes(name)),
       sizes: [size || "Medidas por confirmar"],
-      active: form.get("active") === "on",
-      featured: form.get("featured") === "on",
+      active: isNew ? true : product.active,
+      featured: product.featured,
       ...measures,
     };
     setSaving("Guardando el producto…");
@@ -308,8 +316,8 @@ export function ProductForm({
                 onChange={(e) => setNameText(e.target.value)}
                 onBlur={() => setTouched(true)}
                 required
-                minLength={NAME_MIN}
-                maxLength={NAME_MAX}
+                minLength={nameMin}
+                maxLength={nameMax}
                 autoComplete="off"
                 aria-invalid={Boolean(nameError)}
                 aria-describedby="product-name-help"
@@ -321,7 +329,7 @@ export function ProductForm({
                 role={nameError ? "alert" : undefined}
               >
                 {nameError ||
-                  `${tidy(nameText).length}/${NAME_MAX} · Cada maceta debe tener un nombre distinto.`}
+                  `${tidy(nameText).length}/${nameMax} · De ${nameMin} a ${nameMax} caracteres. Cada maceta debe tener un nombre distinto.`}
               </small>
             </label>
             <label className={s.wide}>
@@ -333,8 +341,8 @@ export function ProductForm({
                 onChange={(e) => setDescriptionText(e.target.value)}
                 onBlur={() => setTouched(true)}
                 required
-                minLength={DESCRIPTION_MIN}
-                maxLength={DESCRIPTION_MAX}
+                minLength={descriptionMin}
+                maxLength={descriptionMax}
                 aria-invalid={Boolean(descriptionError)}
                 placeholder="Cuenta su forma, su acabado y dónde luce mejor."
               />
@@ -343,7 +351,7 @@ export function ProductForm({
                 role={descriptionError ? "alert" : undefined}
               >
                 {descriptionError ||
-                  `${tidy(descriptionText).length}/${DESCRIPTION_MAX} · Mínimo ${DESCRIPTION_MIN} caracteres.`}
+                  `${tidy(descriptionText).length}/${descriptionMax} · De ${descriptionMin} a ${descriptionMax} caracteres.`}
               </small>
             </label>
             <label>
@@ -441,7 +449,7 @@ export function ProductForm({
                   type="number"
                   inputMode="decimal"
                   min="1"
-                  max="1000"
+                  max={MEASURE_MAX_CM}
                   step="0.1"
                   value={measures[key] ?? ""}
                   onChange={(e) => changeMeasure(key, e.target.value)}
@@ -611,39 +619,7 @@ export function ProductForm({
           )}
         </fieldset>
 
-        <fieldset className={s.section}>
-          <legend>
-            <b>5</b> Publicación
-          </legend>
-          <div className={s.toggles}>
-            <label className={s.toggle}>
-              <input
-                type="checkbox"
-                name="active"
-                defaultChecked={product.active}
-              />
-              <span>
-                <strong>Mostrar en la tienda</strong>
-                <small>Los clientes pueden verla y comprarla.</small>
-              </span>
-            </label>
-            <label className={s.toggle}>
-              <input
-                type="checkbox"
-                name="featured"
-                defaultChecked={product.featured}
-              />
-              <span>
-                <strong>Destacar en la portada</strong>
-                <small>
-                  Solo una maceta puede estar destacada; reemplaza a la actual.
-                </small>
-              </span>
-            </label>
-          </div>
-        </fieldset>
-
-        {notice && <Notice error>{notice}</Notice>}
+{notice && <Notice error>{notice}</Notice>}
         <div className={s.footer}>
           <button
             type="button"
@@ -657,7 +633,7 @@ export function ProductForm({
             className="p-button"
             disabled={Boolean(saving) || Boolean(modelStep)}
           >
-            {saving || (isNew ? "Crear producto" : "Guardar cambios")}
+            {saving || (isNew ? "Publicar" : "Guardar cambios")}
           </button>
         </div>
       </form>

@@ -32,6 +32,10 @@
   padding: 0;
   border: 0 solid;
 }
+html,
+body {
+  overflow-x: clip;
+}
 html {
   height: 100%;
   line-height: 1.5;

@@ -2,10 +2,7 @@ import type { MediaKind, ProductInput } from "../types/product.js";
 import { HttpError } from "./http-error.js";
 import {
   CATEGORY_MAX,
-  DESCRIPTION_MAX,
-  DESCRIPTION_MIN,
-  NAME_MAX,
-  NAME_MIN,
+  MEASURE_MAX_CM,
   PLANTER_COLOR_NAMES,
   PRICE_MAX_CENTS,
   categoryProblem,
@@ -31,34 +28,28 @@ const textList = (value: unknown) =>
 
 function measure(value: unknown, field: string, issues: string[]) {
   if (value === null || value === undefined || value === "") return null;
-  if (typeof value !== "number" || !(value > 0) || value > 1000) {
-    issues.push(`${field}: debe ser un número mayor que 0 y hasta 1000`);
+  if (typeof value !== "number" || !(value >= 1) || value > MEASURE_MAX_CM) {
+    issues.push(`${field}: debe ser un número de 1 a ${MEASURE_MAX_CM} cm`);
     return null;
   }
   return value;
 }
 
 /** Valida un producto como lo hace el original: primero las reglas de texto, luego el resto. */
-export function parseProduct(input: unknown): ProductInput {
+export function parseProduct(input: unknown, isNew = false): ProductInput {
   if (!input || typeof input !== "object" || Array.isArray(input))
     throw new HttpError(400, "Solicitud inválida.");
   const body = input as Record<string, unknown>;
-  for (const [field, check] of [
-    ["name", nameProblem],
-    ["description", descriptionProblem],
-    ["category", categoryProblem],
-  ] as const) {
-    const value = body[field];
-    const problem = check(typeof value === "string" ? value : "");
-    if (problem) throw new HttpError(400, problem);
-  }
+  const text = (value: unknown) => (typeof value === "string" ? value : "");
+  const problem =
+    nameProblem(text(body.name), isNew) ||
+    descriptionProblem(text(body.description), isNew) ||
+    categoryProblem(text(body.category));
+  if (problem) throw new HttpError(400, problem);
   const issues: string[] = [];
   const name = tidy(String(body.name));
   const description = tidy(String(body.description));
   const category = tidy(String(body.category));
-  if (name.length < NAME_MIN || name.length > NAME_MAX) issues.push("name: longitud no válida");
-  if (description.length < DESCRIPTION_MIN || description.length > DESCRIPTION_MAX)
-    issues.push("description: longitud no válida");
   if (category.length < 2 || category.length > CATEGORY_MAX) issues.push("category: longitud no válida");
   const price = body.price_cents;
   if (typeof price !== "number" || !Number.isInteger(price) || price < 1)

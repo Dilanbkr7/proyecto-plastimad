@@ -77,7 +77,6 @@ export function ShopPage() {
           PLASTIMAD<small>UNA NUEVA VIDA, POR NATURALEZA.</small>
         </span>
         <p>Espacios que florecen con tu estilo.</p>
-        <a href="#">Volver arriba ↑</a>
       </footer>
 
       <VirtualAssistant />
