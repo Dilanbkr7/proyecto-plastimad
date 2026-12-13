@@ -19,7 +19,7 @@ export type Role = "customer" | "administrator";
 
 /**
  * Flujo vigente: Recibido (new) → Confirmado → Enviado → Entregado, y Cancelado.
- * Entregado se puede reabrir (vuelve a Enviado) por si se marcó por error.
+ * Entregado y Cancelado cierran el pedido: ya nadie puede escribir ni cambiarlo.
  * reviewing, quoted, preparing y closed ya no se ofrecen; siguen aceptados
  * solo para que los pedidos antiguos puedan continuar su camino.
  */
@@ -30,10 +30,15 @@ export const requestTransitions: Record<RequestStatus, RequestStatus[]> = {
   confirmed: ["shipped", "cancelled"],
   preparing: ["shipped", "cancelled"],
   shipped: ["delivered"],
-  delivered: ["shipped"],
+  delivered: [],
   closed: [],
   cancelled: [],
 };
+
+/** Pedido cerrado: entregado o cancelado. Solo queda calificar (si se entregó). */
+export function isFinished(status: RequestStatus) {
+  return ["delivered", "closed", "cancelled"].includes(status);
+}
 
 /** Largo máximo de un mensaje de la conversación. */
 export const MESSAGE_MAX = 3000;

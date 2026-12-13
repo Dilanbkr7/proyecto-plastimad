@@ -65,7 +65,7 @@ describe("reglas de estados", () => {
     expect(canTransition("administrator", "new", "confirmed")).toBe(true);
     expect(canTransition("administrator", "confirmed", "shipped")).toBe(true);
     expect(canTransition("administrator", "shipped", "delivered")).toBe(true);
-    expect(canTransition("administrator", "delivered", "shipped")).toBe(true);
+    expect(canTransition("administrator", "delivered", "shipped")).toBe(false);
     expect(canTransition("administrator", "new", "delivered")).toBe(false);
     expect(requestTransitions.cancelled).toEqual([]);
   });
@@ -157,7 +157,16 @@ describe("API de pedidos y mensajes", () => {
     vi.mocked(RequestModel.findForUpdate).mockResolvedValue(locked("cancelled") as never);
     const closed = await patch({ message: "Hola" });
     expect(closed.status).toBe(409);
-    expect(await errorOf(closed)).toBe("Esta solicitud ya está finalizada.");
+    expect(await errorOf(closed)).toMatch(/ya está finalizado/);
+  });
+
+  it("un pedido entregado queda cerrado para el cliente y el administrador", async () => {
+    vi.mocked(RequestModel.findForUpdate).mockResolvedValue(locked("delivered") as never);
+    expect((await patch({ message: "Hola" })).status).toBe(409);
+    vi.mocked(AuthService.currentUser).mockResolvedValue(admin);
+    expect((await patch({ message: "Hola" })).status).toBe(409);
+    expect((await patch({ status: "shipped" })).status).toBe(409);
+    expect(RequestEventModel.create).not.toHaveBeenCalled();
   });
 
   it("calificación: solo el cliente, al entregarse y una sola vez", async () => {

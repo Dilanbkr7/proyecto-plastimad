@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { api, errorMessage, useResource } from "../services/api";
 import { money } from "../services/catalog";
-import { requestStatuses, requestTransitions, type RequestStatus } from "../services/request-rules";
+import { isFinished, requestStatuses, requestTransitions, type RequestStatus } from "../services/request-rules";
 import type { CommercialRequest, OrderLine, RequestEvent } from "../types/request";
 import { Icon } from "./Icons";
 import { FillImage } from "./FillImage";
@@ -323,13 +323,10 @@ function RequestDetail({
   const r = data.request;
   const isOrder = Boolean(r.delivery);
   const isOpen = !["closed", "cancelled"].includes(r.status);
-  // La conversación sigue abierta después de Entregado; solo se cierra al cancelar.
-  const canMessage = admin || r.status !== "cancelled";
+  // Entregado o cancelado: el pedido queda cerrado para el cliente y el administrador.
+  const canMessage = !isFinished(r.status);
   const transitions = admin ? requestTransitions[r.status] : [];
-  const reopen = r.status === "delivered" && transitions.includes("shipped");
-  const advance: RequestStatus[] = reopen
-    ? []
-    : transitions.filter((t) => t !== "cancelled");
+  const advance: RequestStatus[] = transitions.filter((t) => t !== "cancelled");
   const main = isOrder
     ? (orderFlow.find((t) => advance.includes(t)) ?? advance[0])
     : advance[0];
@@ -502,25 +499,6 @@ function RequestDetail({
                 ))}
               </div>
               {cancelControl}
-            </section>
-          )}
-          {admin && reopen && (
-            <section className={`${s.block} ${s.manage}`}>
-              <h3>Pedido entregado</h3>
-              <p className="p-muted">
-                La conversación sigue abierta. Si lo marcaste por error, puedes
-                reabrirlo.
-              </p>
-              <div className={s.manageActions}>
-                <button
-                  type="button"
-                  className="p-button p-secondary"
-                  disabled={pending}
-                  onClick={() => changeStatus("shipped")}
-                >
-                  Reabrir pedido (volver a Enviado)
-                </button>
-              </div>
             </section>
           )}
           <section className={s.block}>
@@ -759,8 +737,10 @@ function RequestDetail({
             </form>
           ) : (
             <p className="p-notice">
-              Este pedido está cancelado. Puedes consultar el historial de
-              mensajes.
+              {r.status === "cancelled"
+                ? "Este pedido está cancelado."
+                : "Este pedido fue entregado y quedó cerrado."}{" "}
+              Puedes consultar el historial de mensajes.
             </p>
           )}
           {notice && <Notice error>{notice}</Notice>}

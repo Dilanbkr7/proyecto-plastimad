@@ -4,6 +4,9 @@ import { Route } from "react-router-dom";
 import { AuthPage } from "../pages/AuthPage";
 import { admin, customer, mockFetch, renderAt } from "./helpers";
 
+// La primera llamada de /acceso y /registro pregunta si ya hay sesión.
+const noSession = { body: { user: null } };
+
 const routes = (
   <>
     <Route path="/acceso" element={<AuthPage mode="login" />} />
@@ -19,7 +22,7 @@ function fill(label: string | RegExp, value: string) {
 
 describe("formulario de acceso", () => {
   it("registra un cliente y abre su panel", async () => {
-    const fetchMock = mockFetch({ body: { user: customer } });
+    const fetchMock = mockFetch(noSession, { body: { user: customer } });
     renderAt("/registro", routes);
     expect(screen.getByRole("heading", { name: "Tu próximo comienzo." })).toBeTruthy();
     fill("Nombre completo", "Ana Cliente");
@@ -27,7 +30,7 @@ describe("formulario de acceso", () => {
     fill(/^Contraseña/, "clavesegura123");
     fireEvent.click(screen.getByRole("button", { name: /Crear mi cuenta/ }));
     await waitFor(() => expect(screen.getByTestId("location").textContent).toBe("/panel"));
-    const [url, init] = fetchMock.mock.calls[0];
+    const [url, init] = fetchMock.mock.calls[1];
     expect(url).toBe("/api/auth/register");
     expect(JSON.parse(init.body)).toEqual({
       name: "Ana Cliente",
@@ -37,7 +40,7 @@ describe("formulario de acceso", () => {
   });
 
   it("envía al administrador a /admin al iniciar sesión", async () => {
-    mockFetch({ body: { user: admin } });
+    mockFetch(noSession, { body: { user: admin } });
     renderAt("/acceso", routes);
     fill("Correo electrónico", admin.email);
     fill(/^Contraseña/, "clave");
@@ -46,13 +49,19 @@ describe("formulario de acceso", () => {
   });
 
   it("muestra el error del servidor y no cambia de página", async () => {
-    mockFetch({ status: 401, body: { error: "Correo o contraseña incorrectos." } });
+    mockFetch(noSession, { status: 401, body: { error: "Correo o contraseña incorrectos." } });
     renderAt("/acceso", routes);
     fill("Correo electrónico", "ana@correo.com");
     fill(/^Contraseña/, "mala");
     fireEvent.click(screen.getByRole("button", { name: /Iniciar sesión/ }));
     expect((await screen.findByRole("alert")).textContent).toBe("Correo o contraseña incorrectos.");
     expect(screen.getByTestId("location").textContent).toBe("/acceso");
+  });
+
+  it("con sesión iniciada, /acceso lleva directo al panel", async () => {
+    mockFetch({ body: { user: customer } });
+    renderAt("/acceso", routes);
+    await waitFor(() => expect(screen.getByTestId("location").textContent).toBe("/panel"));
   });
 
   it("exige 12 caracteres en la contraseña al registrarse", () => {
@@ -74,7 +83,7 @@ describe("recuperar contraseña", () => {
   it("enlaza «Olvidé mi contraseña» y envía las instrucciones", async () => {
     const message =
       "Si existe una cuenta activa con ese correo, recibirás instrucciones para recuperar el acceso.";
-    const fetchMock = mockFetch({ body: { message } });
+    const fetchMock = mockFetch(noSession, { body: { message } });
     renderAt("/acceso", recovery);
     fireEvent.click(screen.getByRole("link", { name: "Olvidé mi contraseña" }));
     expect(screen.getByRole("heading", { name: "Recupera tu acceso." })).toBeTruthy();
@@ -83,7 +92,7 @@ describe("recuperar contraseña", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: /Enviar instrucciones/ }));
     expect(await screen.findByText(message)).toBeTruthy();
-    expect(fetchMock.mock.calls[0][0]).toBe("/api/auth/forgot");
+    expect(fetchMock.mock.calls[1][0]).toBe("/api/auth/forgot");
   });
 
   it("envía el token del enlace junto con la nueva contraseña", async () => {

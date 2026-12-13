@@ -3,7 +3,7 @@ import { RequestEventModel } from "../models/request-event.model.js";
 import { RequestModel } from "../models/request.model.js";
 import type { User } from "../types/user.js";
 import { HttpError } from "../utils/http-error.js";
-import { canTransition, ratingStars, RATING_MAX } from "../utils/request-rules.js";
+import { canTransition, isFinished, ratingStars, RATING_MAX } from "../utils/request-rules.js";
 import type { RequestUpdate } from "../utils/request-validation.js";
 
 const viewerOf = (user: User) => ({ admin: user.role === "administrator", userId: user.id });
@@ -40,8 +40,8 @@ export const RequestService = {
         ((!viewer.admin && item.payment_method !== "cod") || !canTransition(user.role, item.status, input.status))
       )
         throw new HttpError(409, "Ese cambio de estado no está permitido.");
-      if (!viewer.admin && item.status === "cancelled")
-        throw new HttpError(409, "Esta solicitud ya está finalizada.");
+      if (!input.rating && isFinished(item.status))
+        throw new HttpError(409, "Este pedido ya está finalizado. Puedes consultar el historial de mensajes.");
       if (input.rating) {
         if (item.status !== "delivered") throw new HttpError(409, "Podrás calificar cuando el pedido llegue.");
         if (item.rating) throw new HttpError(409, "Ya calificaste este pedido. ¡Gracias!");

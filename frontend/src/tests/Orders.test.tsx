@@ -141,10 +141,12 @@ describe("Bandeja de pedidos (administrador)", () => {
     await waitFor(() => expect(sent).toEqual([{ status: "confirmed", message: "", internal: false }]));
   });
 
-  it("un pedido entregado se puede reabrir", async () => {
+  it("un pedido entregado queda cerrado: sin reabrir ni escribir", async () => {
     mockApi(order("delivered"));
     show(admin);
-    expect(await screen.findByRole("button", { name: "Reabrir pedido (volver a Enviado)" })).toBeTruthy();
+    expect(await screen.findByText(/fue entregado y quedó cerrado/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Reabrir/ })).toBeNull();
+    expect(screen.queryByRole("textbox", { name: "Mensaje al cliente" })).toBeNull();
     expect(document.querySelector("dialog")).toBeNull();
   });
 });
