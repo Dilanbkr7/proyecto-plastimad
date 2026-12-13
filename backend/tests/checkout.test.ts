@@ -169,7 +169,7 @@ describe("API de compra contraentrega", () => {
     });
     expect(response.status).toBe(200);
     const analysis = vi.mocked(AnalysisModel.create).mock.calls[0][0];
-    expect(analysis).toMatchObject({ context: "Personalización con IA · Qwen en Hugging Face", total_cents: 7000 });
+    expect(analysis).toMatchObject({ context: "Personalización con IA", total_cents: 7000 });
     const saved = vi.mocked(RequestModel.create).mock.calls[0][0];
     expect(saved).toMatchObject({ title: "Pedido personalizado: Cónica", analysis_id: analysis.id });
     expect(vi.mocked(RequestEventModel.create).mock.calls[0][0].message).toContain("Incluye la propuesta que creaste con IA");

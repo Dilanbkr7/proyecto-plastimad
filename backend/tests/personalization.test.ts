@@ -112,7 +112,24 @@ describe("reglas de la personalización", () => {
     const catalog = rules.buildPersonalizationCatalog(products);
     expect(catalog.complete).toBe(true);
     expect(catalog.colors.map((c) => c.name)).toEqual(["Negro carbón", "Tomate", "Celeste"]);
-    expect(rules.buildPersonalizationCatalog(products.slice(1)).complete).toBe(false);
+    expect(rules.buildPersonalizationCatalog([]).complete).toBe(false);
+  });
+  it("sigue usando la foto local aunque el producto se haya editado en el panel", () => {
+    const edited = products.map((p) => ({ ...p, image_url: "/api/products/x/image", colors: [...p.colors, "Verde naturaleza"] }));
+    const catalog = rules.buildPersonalizationCatalog(edited.slice(1));
+    expect(catalog.complete).toBe(true);
+    expect(catalog.candidates).toHaveLength(5);
+    expect(catalog.candidates[0].references.map((r) => r.image_url)).toEqual(
+      Array(3).fill(`/images/coleccion/${rules.personalizationProducts[ids[1]]}.webp`),
+    );
+  });
+  it("si el cliente elige una maceta, la propuesta es de esa maceta", () => {
+    const catalog = rules.buildPersonalizationCatalog(products);
+    const only = rules.eligibleCandidates(catalog.candidates, { mode: "auto", product_id: ids[2] }, [ids[2]]);
+    expect(only.map((c) => c.product.id)).toEqual([ids[2]]);
+    const pref = { mode: "selected", color: "Celeste", product_id: ids[2] } as const;
+    expect(rules.resolveProposal(catalog, { product_id: ids[2], color: "Celeste" }, pref, "/api/x")).not.toBeNull();
+    expect(rules.resolveProposal(catalog, { product_id: ids[3], color: "Celeste" }, pref, "/api/x")).toBeNull();
   });
   it("excluye las macetas ya probadas y respeta el color elegido", () => {
     const { candidates } = rules.buildPersonalizationCatalog(products);
@@ -165,7 +182,8 @@ describe("API de personalización", () => {
     vi.stubEnv("HF_TOKEN", "");
     const data = await (await fetch(base)).json();
     expect(data.available).toBe(false);
-    expect(data.message).toMatch(/completar la conexión con Hugging Face/);
+    expect(data.message).toMatch(/Pronto podrás personalizar/);
+    expect(data.message).not.toMatch(/Hugging Face|Qwen/);
     expect((await form(webp())).status).toBe(503);
   });
 
@@ -185,6 +203,16 @@ describe("API de personalización", () => {
     const created = vi.mocked(PersonalizationJobModel.create).mock.calls[0][0];
     expect(ids).toContain(created.selection.product_id);
     expect(PersonalizationJobModel.setEvent).toHaveBeenCalledWith(data.id, "evento1");
+  });
+
+  it("respeta la maceta y el color elegidos por el cliente", async () => {
+    vi.mocked(hf.startEdit).mockResolvedValue("evento2");
+    const preference = JSON.stringify({ mode: "selected", color: "Tomate", product_id: ids[4] });
+    expect((await form(webp(), "image/webp", { preference })).status).toBe(200);
+    const created = vi.mocked(PersonalizationJobModel.create).mock.calls[0][0];
+    expect(created.selection).toEqual({ product_id: ids[4], color: "Tomate" });
+    const bad = JSON.stringify({ mode: "auto", product_id: "no-es-un-id" });
+    expect((await form(webp(), "image/webp", { preference: bad })).status).toBe(400);
   });
 
   it("una propuesta en curso a la vez", async () => {

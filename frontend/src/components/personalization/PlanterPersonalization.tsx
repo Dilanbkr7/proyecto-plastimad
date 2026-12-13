@@ -12,7 +12,12 @@ import {
   type PersonalizationCapabilities,
   type PersonalizationResponse,
 } from "../../services/personalization";
-import { photoIssue, resolveProposal, type PersonalizationProposal } from "../../services/personalization-rules";
+import {
+  photoIssue,
+  resolveProposal,
+  type ColorPreference,
+  type PersonalizationProposal,
+} from "../../services/personalization-rules";
 import { FillImage } from "../FillImage";
 import { Icon } from "../Icons";
 import { ProductPurchaseDialog } from "./ProductPurchaseDialog";
@@ -34,6 +39,8 @@ export function PlanterPersonalization({
   const [photo, setPhoto] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [preference, setPreference] = useState(initialColor);
+  /** Maceta elegida por el cliente, o "auto" para que se elija al azar. */
+  const [model, setModel] = useState("auto");
   const [imageReady, setImageReady] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -107,6 +114,7 @@ export function PlanterPersonalization({
           reason: response?.status === "ready" ? response.proposal.reason : "",
         };
         setPreference(ready.selection.color);
+        setModel(ready.selection.product_id);
         setProposal(restoredProposal);
         setSeenProducts([ready.selection.product_id]);
         openPurchase(restoredProposal);
@@ -124,18 +132,31 @@ export function PlanterPersonalization({
     setPurchaseReturn(`${url.pathname}${url.search}${url.hash}`);
     setPurchase(next);
   }
-  const colors = catalog.data?.catalog.colors || [];
+  const candidates = catalog.data?.catalog.candidates || [];
+  const chosen = candidates.find((c) => c.product.id === model);
+  const selectedModel = chosen ? model : "auto";
+  // Con una maceta elegida, solo se ofrecen los colores que tiene esa maceta.
+  const colors = (catalog.data?.catalog.colors || []).filter(
+    (c) => !chosen || chosen.references.some((r) => r.color === c.name),
+  );
   const selectedColor = colors.some((c) => c.name === preference)
     ? preference
     : "auto";
+  const request: ColorPreference = {
+    ...(selectedColor === "auto"
+      ? { mode: "auto" as const }
+      : { mode: "selected" as const, color: selectedColor }),
+    ...(chosen ? { product_id: chosen.product.id } : {}),
+  };
+  // Al azar se recorren las macetas sin repetir; con una maceta elegida no hay límite.
+  const roundDone =
+    !chosen && seenProducts.length >= (candidates.length || 6);
   const currentProposal =
     proposal && catalog.data
       ? resolveProposal(
           catalog.data.catalog,
           proposal.selection,
-          selectedColor === "auto"
-            ? { mode: "auto" }
-            : { mode: "selected", color: selectedColor },
+          request,
           proposal.image_url,
         )
       : null;
@@ -181,11 +202,8 @@ export function PlanterPersonalization({
     setError("");
     setNotice("");
     controller.current = new AbortController();
-    const excludedProducts = restart ? [] : seenProducts;
-    const preference =
-      selectedColor === "auto"
-        ? { mode: "auto" as const }
-        : { mode: "selected" as const, color: selectedColor };
+    const excludedProducts = restart || chosen ? [] : seenProducts;
+    const preference = request;
     try {
       const response = await generatePersonalization(
         { photo, preference, excludedProducts, consent },
@@ -224,7 +242,7 @@ export function PlanterPersonalization({
         setNotice("");
         setError(
           e instanceof DOMException && e.name === "TimeoutError"
-            ? "La cola gratuita está tardando demasiado. Intenta de nuevo más tarde."
+            ? "Tu propuesta está tardando demasiado. Intenta de nuevo más tarde."
             : errorMessage(e),
         );
       }
@@ -257,8 +275,8 @@ export function PlanterPersonalization({
           {catalog.data?.available
             ? catalog.data.simulated
               ? "Modo de prueba"
-              : "Qwen · Hugging Face"
-            : "IA pendiente de activar"}
+              : "Personalización con IA"
+            : "Pronto disponible"}
         </span>
       </header>
       <div className={s.workspace}>
@@ -338,57 +356,98 @@ export function PlanterPersonalization({
             )}
           </div>
           {preview && imageReady ? (
-            <fieldset className={s.colorField} disabled={pending}>
-              <legend>
-                <span className={s.stepNumber}>02</span> Colores disponibles
-                para tu propuesta
-              </legend>
-              <div className={s.colorOptions}>
-                {colors.map((color) => (
+            <>
+              <fieldset className={s.colorField} disabled={pending}>
+                <legend>
+                  <span className={s.stepNumber}>02</span> Elige tu maceta
+                </legend>
+                <div className={s.colorOptions}>
+                  {candidates.map(({ product }) => (
+                    <label
+                      key={product.id}
+                      className={selectedModel === product.id ? s.selected : ""}
+                    >
+                      <input
+                        type="radio"
+                        name="personalization-model"
+                        value={product.id}
+                        checked={selectedModel === product.id}
+                        onChange={() => {
+                          clearResult();
+                          setModel(product.id);
+                        }}
+                      />
+                      {product.name}
+                    </label>
+                  ))}
                   <label
-                    key={color.name}
-                    className={selectedColor === color.name ? s.selected : ""}
+                    className={`${s.autoColor} ${selectedModel === "auto" ? s.selected : ""}`}
+                  >
+                    <input
+                      type="radio"
+                      name="personalization-model"
+                      value="auto"
+                      checked={selectedModel === "auto"}
+                      onChange={() => {
+                        clearResult();
+                        setModel("auto");
+                      }}
+                    />
+                    <span aria-hidden="true">✦</span> Maceta al azar
+                  </label>
+                </div>
+              </fieldset>
+              <fieldset className={s.colorField} disabled={pending}>
+                <legend>
+                  <span className={s.stepNumber}>03</span> Elige el color
+                </legend>
+                <div className={s.colorOptions}>
+                  {colors.map((color) => (
+                    <label
+                      key={color.name}
+                      className={selectedColor === color.name ? s.selected : ""}
+                    >
+                      <input
+                        type="radio"
+                        name="personalization-color"
+                        value={color.name}
+                        checked={selectedColor === color.name}
+                        onChange={() => {
+                          clearResult();
+                          setPreference(color.name);
+                        }}
+                      />
+                      {color.hex && (
+                        <span
+                          className={s.swatch}
+                          style={{ background: color.hex }}
+                        />
+                      )}
+                      {color.name}
+                    </label>
+                  ))}
+                  <label
+                    className={`${s.autoColor} ${selectedColor === "auto" ? s.selected : ""}`}
                   >
                     <input
                       type="radio"
                       name="personalization-color"
-                      value={color.name}
-                      checked={selectedColor === color.name}
+                      value="auto"
+                      checked={selectedColor === "auto"}
                       onChange={() => {
                         clearResult();
-                        setPreference(color.name);
+                        setPreference("auto");
                       }}
                     />
-                    {color.hex && (
-                      <span
-                        className={s.swatch}
-                        style={{ background: color.hex }}
-                      />
-                    )}
-                    {color.name}
+                    <span aria-hidden="true">✦</span> Color al azar
                   </label>
-                ))}
-                <label
-                  className={`${s.autoColor} ${selectedColor === "auto" ? s.selected : ""}`}
-                >
-                  <input
-                    type="radio"
-                    name="personalization-color"
-                    value="auto"
-                    checked={selectedColor === "auto"}
-                    onChange={() => {
-                      clearResult();
-                      setPreference("auto");
-                    }}
-                  />
-                  <span aria-hidden="true">✦</span> Modelo y color al azar
-                </label>
-              </div>
-            </fieldset>
+                </div>
+              </fieldset>
+            </>
           ) : (
             <p className={s.note}>
-              Después de subir tu foto podrás elegir negro, tomate o celeste, o
-              probar un modelo y color al azar.
+              Después de subir tu foto podrás elegir la maceta y su color, o
+              dejar que te sorprendamos.
             </p>
           )}
           {catalog.loading && (
@@ -401,12 +460,6 @@ export function PlanterPersonalization({
                 Volver a intentar
               </button>
             </div>
-          )}
-          {catalog.data && !catalog.data.catalog.complete && (
-            <p className={s.note}>
-              Estamos preparando la colección y sus fotografías definitivas para
-              las propuestas personalizadas.
-            </p>
           )}
           {error && (
             <p className={s.error} role="alert">
@@ -422,8 +475,7 @@ export function PlanterPersonalization({
                 onChange={(event) => setConsent(event.target.checked)}
               />
               <span>
-                Autorizo enviar esta foto al editor de imágenes de Hugging Face
-                para generar la propuesta.
+                Autorizo a PLASTIMAD a usar esta foto para generar mi propuesta.
               </span>
             </label>
           )}
@@ -441,8 +493,7 @@ export function PlanterPersonalization({
               Boolean(catalog.error) ||
               !catalog.data.available ||
               !consent ||
-              seenProducts.length >=
-                (catalog.data.catalog.candidates.length || 6) ||
+              roundDone ||
               pending
             }
           >
@@ -450,10 +501,8 @@ export function PlanterPersonalization({
             <Icon />
           </button>
           <p className={s.privacy}>
-            Solo al generar se envía una copia optimizada al Space de Qwen Image
-            Edit en Hugging Face. La propuesta se puede consultar durante 24
-            horas. Las copias locales caducadas se eliminan al iniciar otra
-            generación. El Space gestiona sus propias copias.
+            Tu foto solo se usa para crear tu propuesta, que estará disponible
+            durante 24 horas.
           </p>
         </form>
         <div
@@ -464,7 +513,7 @@ export function PlanterPersonalization({
           aria-busy={pending}
         >
           <div className={s.resultTop}>
-            <span className={s.kicker}>03 / TU PRÓXIMO ESPACIO</span>
+            <span className={s.kicker}>04 / TU PRÓXIMO ESPACIO</span>
             <span className={s.resultTag}>
               {pending
                 ? "Generando"
@@ -550,19 +599,14 @@ export function PlanterPersonalization({
               type="button"
               className={s.secondary}
               disabled={!currentProposal || pending}
-              onClick={() =>
-                generate(
-                  undefined,
-                  seenProducts.length >=
-                    (catalog.data?.catalog.candidates.length || 6),
-                )
-              }
+              onClick={() => generate(undefined, roundDone)}
             >
               <Icon name="rotate" />{" "}
-              {seenProducts.length >=
-              (catalog.data?.catalog.candidates.length || 6)
-                ? "Volver a explorar"
-                : "Probar otra maceta"}
+              {chosen
+                ? "Generar otra propuesta"
+                : roundDone
+                  ? "Volver a explorar"
+                  : "Probar otra maceta"}
             </button>
           </div>
           <small className={s.note}>

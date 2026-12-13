@@ -24,7 +24,7 @@ function pending(id: string) {
   return {
     status: "pending" as const,
     id,
-    message: "Hugging Face recibió tu solicitud. Estamos esperando la imagen de Qwen…",
+    message: "Estamos creando tu propuesta…",
   };
 }
 
@@ -60,12 +60,12 @@ export const PersonalizationService = {
       simulated,
       catalog: collection,
       message: !collection.complete
-        ? "Completa las seis macetas y sus referencias en el catálogo antes de generar."
+        ? "Pronto podrás personalizar tu espacio con nuestras macetas."
         : !available
-          ? "La personalización con IA está lista para activar. PLASTIMAD debe completar la conexión con Hugging Face para empezar a generar propuestas."
+          ? "Pronto podrás personalizar tu espacio con nuestras macetas."
           : simulated
-            ? "Modo de prueba: las propuestas son simuladas y no se envía tu foto a Hugging Face."
-            : "Cada propuesta usa una maceta disponible del catálogo, elegida al azar entre las que aún no has probado en esta ronda. Qwen edita tu foto en una sola ejecución de Hugging Face.",
+            ? "Modo de prueba: la propuesta muestra tu misma foto."
+            : "Elige tu maceta y su color, o deja que te sorprendamos.",
     };
   },
 
@@ -80,7 +80,7 @@ export const PersonalizationService = {
     if (!candidates.length)
       throw new HttpError(
         409,
-        "Ya exploraste todas las macetas disponibles. Pulsa «Volver a explorar» para empezar otra ronda.",
+        "Ya probaste todas las macetas disponibles. Pulsa «Volver a explorar» para empezar otra ronda.",
       );
     checkPhoto(input.photo, "No pudimos abrir la fotografía. Usa JPG, PNG o WebP de hasta 4 MB.");
     await limit(`personalization:${ownerHash}`, 6, 3600);
@@ -109,7 +109,7 @@ export const PersonalizationService = {
     } catch (error) {
       await PersonalizationJobModel.fail(
         id,
-        error instanceof HttpError ? error.message : "No se pudo iniciar la IA. Intenta después.",
+        error instanceof HttpError ? error.message : "No pudimos crear tu propuesta. Intenta de nuevo en unos minutos.",
       );
       throw error;
     }

@@ -24,7 +24,10 @@ export const PHOTO_MAX_BYTES = 4_000_000;
 export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 export type CatalogSelection = { product_id: string; color: string };
-export type ColorPreference = { mode: "auto" } | { mode: "selected"; color: string };
+/** Lo que pide el cliente: color elegido o al azar y, si quiere, una maceta concreta. */
+export type ColorPreference =
+  | { mode: "auto"; product_id?: string }
+  | { mode: "selected"; color: string; product_id?: string };
 export type ReferenceVariant = CatalogSelection & { image_url: string; source_color: string };
 export type PersonalizationCandidate = { product: Product; references: ReferenceVariant[] };
 export type PersonalizationCatalog = {
@@ -55,8 +58,8 @@ export function isImageLocation(value: string) {
 }
 
 /**
- * Macetas y colores que se pueden proponer. La foto original es la de la
- * maceta en Negro carbón; el editor solo cambia el color del material.
+ * Macetas y colores que se pueden proponer. La referencia es siempre la foto
+ * local de la maceta en Negro carbón; el editor solo cambia el color del material.
  */
 export function buildPersonalizationCatalog(products: Product[]): PersonalizationCatalog {
   const candidates = products
@@ -69,31 +72,22 @@ export function buildPersonalizationCatalog(products: Product[]): Personalizatio
     )
     .map((product) => {
       const photo = `/images/coleccion/${personalizationProducts[product.id]}.webp`;
-      const original = product.image_url === photo;
       return {
         product,
-        references: product.colors.flatMap((color) => {
-          if (!colorNames.includes(color)) return [];
-          const image_url = original
-            ? photo
-            : product.colors.length === 1 && isImageLocation(product.image_url)
-              ? product.image_url
-              : null;
-          return image_url
-            ? [{ product_id: product.id, color, image_url, source_color: original ? "Negro carbón" : color }]
-            : [];
-        }),
+        references: product.colors
+          .filter((color) => colorNames.includes(color))
+          .map((color) => ({ product_id: product.id, color, image_url: photo, source_color: "Negro carbón" })),
       };
-    });
+    })
+    .filter((c) => c.references.length > 0);
   const colors = colorNames
-    .filter((name) => candidates.some((c) => c.references.length > 0 && c.product.colors.includes(name)))
+    .filter((name) => candidates.some((c) => c.references.some((r) => r.color === name)))
     .map((name) => ({ name, hex: personalizationColors.find((c) => c.name === name)?.hex ?? null }));
   return {
     candidates,
     colors,
     expectedProducts: EXPECTED_PRODUCTS,
-    complete:
-      candidates.length === EXPECTED_PRODUCTS && candidates.every((c) => c.references.length > 0) && colors.length > 0,
+    complete: candidates.length > 0 && colors.length > 0,
   };
 }
 
@@ -106,19 +100,25 @@ export function resolveProposal(
 ): PersonalizationProposal | null {
   if (!catalog.complete || !isImageLocation(image_url)) return null;
   if (preference.mode === "selected" && selection.color !== preference.color) return null;
+  if (preference.product_id && selection.product_id !== preference.product_id) return null;
   const candidate = catalog.candidates.find((c) => c.product.id === selection.product_id);
   if (!candidate?.references.some((r) => r.color === selection.color)) return null;
   return { image_url, product: candidate.product, selection: { ...selection } };
 }
 
-/** Candidatas de esta ronda: sin las ya probadas y con el color pedido. */
+/**
+ * Candidatas de esta ronda: la maceta elegida o, al azar, las que aún no se han
+ * probado; siempre con el color pedido.
+ */
 export function eligibleCandidates(
   candidates: PersonalizationCandidate[],
   preference: ColorPreference,
   excluded: string[],
 ) {
   return candidates
-    .filter((c) => !excluded.includes(c.product.id))
+    .filter((c) =>
+      preference.product_id ? c.product.id === preference.product_id : !excluded.includes(c.product.id),
+    )
     .map((c) => ({
       ...c,
       references: c.references.filter((r) => preference.mode === "auto" || r.color === preference.color),

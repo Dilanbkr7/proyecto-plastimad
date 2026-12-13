@@ -22,13 +22,13 @@ const JOB = "9c1f0a2b-0000-4000-8000-000000000000";
 
 /** Simula la API: capacidades, propuesta pendiente y luego lista. */
 function mockApi(available = true) {
-  const calls: { url: string; method: string }[] = [];
+  const calls: { url: string; method: string; body?: BodyInit | null }[] = [];
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string, init?: RequestInit) => {
-      calls.push({ url, method: init?.method || "GET" });
+      calls.push({ url, method: init?.method || "GET", body: init?.body });
       if (url.endsWith("/api/personalization") && init?.method === "POST")
-        return new Response(JSON.stringify({ status: "pending", id: JOB, message: "Esperando la imagen de Qwen…" }));
+        return new Response(JSON.stringify({ status: "pending", id: JOB, message: "Estamos creando tu propuesta…" }));
       if (url.endsWith(`/api/personalization/${JOB}`))
         return new Response(
           JSON.stringify({
@@ -63,10 +63,10 @@ async function choosePhoto() {
 }
 
 describe("Personaliza tu espacio", () => {
-  it("sin conexión con Hugging Face lo indica y no deja generar", async () => {
+  it("sin IA activada lo indica y no deja generar", async () => {
     mockApi(false);
     renderAt("/", <Route path="/" element={<PlanterPersonalization />} />);
-    expect(await screen.findByText("IA pendiente de activar")).toBeTruthy();
+    expect(await screen.findByText("Pronto disponible")).toBeTruthy();
     await choosePhoto();
     expect((screen.getByRole("button", { name: /Personalizar mi espacio/ }) as HTMLButtonElement).disabled).toBe(true);
   });
@@ -83,13 +83,21 @@ describe("Personaliza tu espacio", () => {
     const calls = mockApi();
     renderAt("/", <Route path="/" element={<PlanterPersonalization />} />);
     await choosePhoto();
+    fireEvent.click(screen.getByRole("radio", { name: products[1].name }));
     fireEvent.click(screen.getByRole("radio", { name: /Tomate/ }));
+    expect(screen.queryByText(/Hugging Face|Qwen/)).toBeNull();
     const button = screen.getByRole("button", { name: /Personalizar mi espacio/ }) as HTMLButtonElement;
     expect(button.disabled).toBe(true);
-    fireEvent.click(screen.getByRole("checkbox", { name: /Autorizo enviar esta foto/ }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /Autorizo a PLASTIMAD a usar esta foto/ }));
     fireEvent.click(button);
     expect(await screen.findByAltText("Propuesta personalizada para tu espacio", {}, { timeout: 4000 })).toBeTruthy();
-    expect(calls.some((c) => c.url === "/api/personalization" && c.method === "POST")).toBe(true);
+    const post = calls.find((c) => c.url === "/api/personalization" && c.method === "POST");
+    expect(JSON.parse(String((post?.body as FormData).get("preference")))).toEqual({
+      mode: "selected",
+      color: "Tomate",
+      product_id: products[1].id,
+    });
+    expect(screen.getByRole("button", { name: /Generar otra propuesta/ })).toBeTruthy();
     const product = screen.getByText("LA MACETA DE TU PROPUESTA").closest("article")!;
     expect(within(product).getByRole("heading", { name: products[1].name })).toBeTruthy();
     expect(within(product).getByText("$35,00")).toBeTruthy();

@@ -215,9 +215,12 @@ Para probarlo a mano: entra como administrador a `/admin` → «Base de datos» 
 | POST | `/api/assistant` | Público | Asistente de la tienda: responde con los datos publicados del catálogo |
 | GET | `/api/analyses/:id/image` | Dueño o administrador | Imagen de la propuesta guardada con un pedido |
 
-- «Personaliza tu espacio»: el cliente sube una foto, elige negro, tomate o celeste (o al azar) y el editor
-  Qwen de Hugging Face coloca una sola maceta del catálogo en su foto. Con «Probar otra maceta» se prueban las
-  demás, sin repetir, hasta «Volver a explorar».
+- «Personaliza tu espacio»: el cliente sube una foto, elige la maceta (o al azar) y el color negro carbón,
+  tomate o celeste (o al azar), y el editor Qwen de Hugging Face coloca una sola maceta del catálogo en su foto.
+  Con la maceta al azar, «Probar otra maceta» recorre las demás sin repetir hasta «Volver a explorar».
+  En `preference` se puede enviar `product_id` para pedir una maceta concreta.
+- El cliente solo ve textos sencillos; los detalles técnicos de Hugging Face (cuota, token) salen en la
+  consola del backend.
 - «Comprar esta maceta» abre la compra contraentrega; la imagen de la propuesta queda guardada con el pedido
   y se ve en «Mis pedidos» y en la bandeja del administrador.
 - La foto se prepara en el navegador (orientación correcta, máximo 960 px, WebP) antes de enviarla.

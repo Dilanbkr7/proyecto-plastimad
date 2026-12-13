@@ -33,9 +33,11 @@ function parsePreferences(form: FormData) {
   try {
     const preference = JSON.parse(String(form.get("preference"))) as ColorPreference;
     const excluded = JSON.parse(String(form.get("excluded") || "[]")) as unknown;
+    const validProduct = preference?.product_id === undefined || UUID.test(String(preference.product_id));
     const validPreference =
-      preference?.mode === "auto" ||
-      (preference?.mode === "selected" && personalizationColors.some((c) => c.name === preference.color));
+      validProduct &&
+      (preference?.mode === "auto" ||
+        (preference?.mode === "selected" && personalizationColors.some((c) => c.name === preference.color)));
     if (
       !validPreference ||
       !Array.isArray(excluded) ||
@@ -44,11 +46,17 @@ function parsePreferences(form: FormData) {
     )
       throw new Error();
     return {
-      preference: preference.mode === "auto" ? ({ mode: "auto" } as const) : preference,
+      preference: (preference.mode === "auto"
+        ? { mode: "auto", ...(preference.product_id ? { product_id: preference.product_id } : {}) }
+        : {
+            mode: "selected",
+            color: preference.color,
+            ...(preference.product_id ? { product_id: preference.product_id } : {}),
+          }) as ColorPreference,
       excluded: excluded as string[],
     };
   } catch {
-    throw new HttpError(400, "Revisa el color seleccionado y vuelve a intentar.");
+    throw new HttpError(400, "Revisa la maceta y el color seleccionados y vuelve a intentar.");
   }
 }
 
@@ -62,7 +70,7 @@ export const PersonalizationController = {
   async submit(req: Request, res: Response) {
     const form = await readForm(req, "La fotografía debe pesar menos de 4 MB.");
     if (form.get("consent") !== "true")
-      throw new HttpError(400, "Autoriza el envío de tu fotografía a Hugging Face para personalizar el espacio.");
+      throw new HttpError(400, "Autoriza a PLASTIMAD a usar tu foto para generar la propuesta.");
     const photo = form.get("image");
     if (!(photo instanceof File) || photoIssue(photo))
       throw new HttpError(400, "Usa una foto JPG, PNG o WebP de hasta 4 MB.");

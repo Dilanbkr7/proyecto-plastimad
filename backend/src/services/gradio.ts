@@ -26,30 +26,28 @@ export function spaceOrigin(value: string) {
   return url.origin;
 }
 
+/**
+ * El cliente recibe un mensaje sencillo; el detalle técnico queda en la
+ * consola del backend para quien administra la tienda.
+ */
 export function providerFailure(text: string, status = 502): HttpError {
-  if (/illegal duration|requested GPU duration.*larger than/i.test(text))
-    return new HttpError(
-      503,
-      "Este Space solicita más tiempo de GPU del permitido por Hugging Face. PLASTIMAD debe configurar la versión rápida del generador.",
-    );
-  if (/quota|exceeded|limit|GPU duration/i.test(text) || status === 429)
+  if (/illegal duration|requested GPU duration.*larger than/i.test(text)) {
+    console.warn("[personalización] El Space pide más tiempo de GPU del permitido. Usa la versión rápida.");
+    return new HttpError(503, "La personalización no está disponible por ahora. Intenta más tarde.");
+  }
+  if (/quota|exceeded|limit|GPU duration/i.test(text) || status === 429) {
+    console.warn("[personalización] Hugging Face agotó la cuota de GPU o está ocupado.");
     return new HttpError(
       429,
-      "Hugging Face agotó la cuota gratuita de GPU o está ocupado. Espera a que se renueve la cuota e intenta después; no se ha realizado ninguna compra.",
+      "Hay muchas solicitudes en este momento. Intenta de nuevo más tarde; no se ha realizado ninguna compra.",
     );
-  if (
-    status === 401 ||
-    status === 403 ||
-    /invalid.*token|unauthorized/i.test(text)
-  )
-    return new HttpError(
-      503,
-      "Revisa HF_TOKEN: Hugging Face no autorizó el acceso al Space.",
-    );
-  return new HttpError(
-    502,
-    "El Space de Hugging Face no pudo completar la propuesta. Puede estar iniciándose o temporalmente ocupado. Intenta más tarde.",
-  );
+  }
+  if (status === 401 || status === 403 || /invalid.*token|unauthorized/i.test(text)) {
+    console.warn("[personalización] Revisa HF_TOKEN: Hugging Face no autorizó el acceso.");
+    return new HttpError(503, "La personalización no está disponible por ahora. Intenta más tarde.");
+  }
+  console.warn("[personalización] El Space no completó la propuesta.", text.slice(0, 200));
+  return new HttpError(502, "No pudimos crear tu propuesta. Intenta de nuevo en unos minutos.");
 }
 
 export class GradioSpace {
@@ -157,7 +155,7 @@ export class GradioSpace {
         if (part.done)
           throw new HttpError(
             502,
-            "Hugging Face cerró la conexión antes de entregar la imagen. Puedes volver a generar con la misma foto.",
+            "No pudimos terminar tu propuesta. Puedes volver a generar con la misma foto.",
           );
         bytes += part.value.byteLength;
         if (bytes > 512000) throw providerFailure("");
@@ -186,7 +184,7 @@ export class GradioSpace {
       if (controller.signal.aborted)
         throw new HttpError(
           504,
-          "Hugging Face superó el tiempo de espera de esta propuesta. Tu foto sigue en el formulario para que puedas volver a generar.",
+          "Tu propuesta está tardando más de lo normal. Tu foto sigue en el formulario para que puedas volver a generar.",
         );
       if (error instanceof HttpError) throw error;
       throw providerFailure("");

@@ -20,7 +20,7 @@ const sellable = (p: Product | undefined, color: string): p is Product =>
   Boolean(p && p.price_cents > 0 && p.colors.includes(color));
 
 /** Origen que se guarda con la imagen de una propuesta comprada. */
-export const personalizationContext = "Personalización con IA · Qwen en Hugging Face";
+export const personalizationContext = "Personalización con IA";
 
 /** Propuesta lista de la sesión del cliente (imagen y maceta elegida). */
 export type ReadyProposal = { image: Uint8Array; selection: { product_id: string; color: string }; reason: string };

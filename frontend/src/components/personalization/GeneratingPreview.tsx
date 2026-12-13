@@ -102,8 +102,8 @@ export function GeneratingPreview({ photo }: { photo: string | null }) {
       </ol>
       {seconds > 40 && (
         <p className={s.slow}>
-          La cola gratuita de Hugging Face puede tardar unos minutos. Puedes
-          dejar esta página abierta.
+          Tu propuesta puede tardar unos minutos. Puedes dejar esta página
+          abierta.
         </p>
       )}
     </div>
