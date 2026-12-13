@@ -32,7 +32,11 @@ function mockApi(list: Product[] = products) {
     vi.fn(async (url: string) =>
       new Response(
         JSON.stringify(
-          url.includes("storefront") ? { product: brochurePlanter, published: false } : { products: list },
+          url.includes("storefront")
+            ? { product: brochurePlanter, published: false }
+            : url.includes("auth/session")
+              ? { user: null }
+              : { products: list },
         ),
       ),
     ),
@@ -147,6 +151,8 @@ describe("tienda pública", () => {
   it("avisa si la colección no carga", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ error: "Falla" }), { status: 500 })));
     renderAt("/", <Route path="/" element={<ShopPage />} />);
-    expect((await screen.findByRole("alert")).textContent).toContain("No pudimos cargar la colección.");
+    await waitFor(() =>
+      expect(screen.getAllByRole("alert").some((a) => a.textContent?.includes("No pudimos cargar la colección."))).toBe(true),
+    );
   });
 });
