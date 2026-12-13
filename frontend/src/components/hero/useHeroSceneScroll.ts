@@ -37,8 +37,17 @@ export function useHeroSceneScroll(
       const current = Math.round(
         chapterProgress((window.scrollY - top) / travel),
       );
+      // Al subir desde el final del hero, primero vuelve a la última escena.
+      const here = top + travel * heroSettings.sceneStops[current];
+      if (direction < 0 && window.scrollY - here > 2) return here;
       const next = current + direction;
-      if (next < 0 || next >= heroSettings.sceneStops.length) return null;
+      // Después de la última escena, un paso más lleva al final del hero (la colección),
+      // en lugar de dejar el último tramo al scroll lento de la rueda.
+      if (next >= heroSettings.sceneStops.length) {
+        const exit = top + travel;
+        return direction > 0 && exit - window.scrollY > 2 ? exit : null;
+      }
+      if (next < 0) return null;
       return top + travel * heroSettings.sceneStops[next];
     };
     const move = (target: number) => {

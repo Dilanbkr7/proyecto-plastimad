@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { BrandMark, Icon } from "./Icons";
+import { PasswordInput } from "./PasswordInput";
 import { ThemeToggle } from "./ThemeToggle";
 import { api, errorMessage } from "../services/api";
 import { safeDestination } from "../services/navigation";
@@ -118,9 +119,8 @@ export function AuthForm({
             {mode !== "forgot" && (
             <label>
               {mode === "reset" ? "Nueva contraseña" : "Contraseña"}
-              <input
+              <PasswordInput
                 name="password"
-                type="password"
                 autoComplete={mode === "login" ? "current-password" : "new-password"}
                 minLength={mode === "login" ? 1 : 12}
                 maxLength={128}
@@ -152,7 +152,7 @@ export function AuthForm({
                   : mode === "register"
                     ? "Crear mi cuenta"
                     : mode === "forgot"
-                      ? "Enviar instrucciones"
+                      ? "Restablecer contraseña"
                       : "Guardar contraseña"}
               <Icon />
             </button>

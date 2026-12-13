@@ -1991,3 +1991,34 @@ html[data-theme="dark"] .p-db-table th {
   background: #151613;
 }
 /* dark-theme:end */
+
+/* Contraseña con ojo para mostrar u ocultar */
+.p-password {
+  position: relative;
+  display: block;
+}
+.p-password input {
+  width: 100%;
+  padding-right: 48px;
+}
+.p-password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  opacity: 0.7;
+  cursor: pointer;
+}
+.p-password-toggle:hover,
+.p-password-toggle:focus-visible {
+  opacity: 1;
+}

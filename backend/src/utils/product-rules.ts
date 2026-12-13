@@ -8,8 +8,8 @@ export const NAME_MIN = 3;
 export const DESCRIPTION_MIN = 20;
 export const DESCRIPTION_MAX = 800;
 export const CATEGORY_MAX = 40;
-/** Precio máximo por unidad: 300 dólares, en centavos. */
-export const PRICE_MAX_CENTS = 30000;
+/** Precio máximo por unidad: 200 dólares, en centavos. */
+export const PRICE_MAX_CENTS = 20000;
 /** Quejas y sugerencias: textos cortos. */
 export const FEEDBACK_SUBJECT_MAX = 20;
 export const FEEDBACK_MESSAGE_MAX = 30;

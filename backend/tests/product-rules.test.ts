@@ -54,9 +54,9 @@ describe("reglas del catálogo", () => {
     expect(descriptionProblem("Una maceta hermosaaaaaaa para todos")).not.toBeNull();
   });
 
-  it("precio máximo de 300 dólares por unidad", () => {
-    expect(parseProduct({ ...base, price_cents: 30000 }).price_cents).toBe(30000);
-    expect(() => parseProduct({ ...base, price_cents: 30001 })).toThrow(/300/);
+  it("precio máximo de 200 dólares por unidad", () => {
+    expect(parseProduct({ ...base, price_cents: 20000 }).price_cents).toBe(20000);
+    expect(() => parseProduct({ ...base, price_cents: 20001 })).toThrow(/200/);
     expect(() => parseProduct({ ...base, price_cents: 0 })).toThrow(/Precio/);
   });
 

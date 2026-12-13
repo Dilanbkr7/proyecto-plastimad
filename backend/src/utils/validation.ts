@@ -124,12 +124,19 @@ export function parseLogin(input: unknown) {
   });
 }
 
+/** Teléfono del perfil: opcional, pero si se escribe debe tener 10 dígitos. */
+function phone(body: Body, issues: string[]) {
+  const value = text(body, "phone", 0, 10, issues);
+  if (value && !/^\d{10}$/.test(value)) issues.push("phone: debe tener 10 dígitos, solo números");
+  return value;
+}
+
 export function parseProfile(input: unknown) {
   const body = asBody(input);
   const issues: string[] = [];
   return done(issues, {
     name: text(body, "name", 2, 100, issues),
-    phone: text(body, "phone", 0, 40, issues),
+    phone: phone(body, issues),
     company: text(body, "company", 0, 120, issues),
   });
 }

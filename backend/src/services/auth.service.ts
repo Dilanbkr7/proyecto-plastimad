@@ -81,10 +81,10 @@ export const AuthService = {
     });
   },
 
-  /** Envía el enlace de recuperación solo si existe una cuenta activa con ese correo. */
+  /** Envía el enlace de recuperación; avisa si no hay una cuenta activa con ese correo. */
   async requestReset(email: string) {
     const user = await UserModel.findActiveByEmail(email);
-    if (!user) return;
+    if (!user) throw new HttpError(404, "No hay una cuenta registrada con ese correo.");
     const value = token();
     await ResetTokenModel.create(digest(value), user.id);
     await sendRecovery(user.email, `${env.appUrl}/restablecer?token=${value}`);

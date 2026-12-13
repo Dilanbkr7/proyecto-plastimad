@@ -33,12 +33,26 @@ export async function sendRecovery(email: string, url: string) {
       ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASSWORD }
       : undefined,
   });
-  await transport.sendMail({
+  const info = await transport.sendMail({
     from: process.env.SMTP_FROM,
     to: email,
     subject: "Restablece tu contraseña de PLASTIMAD",
     text,
+    html: recoveryHtml(url),
   });
+  // Solo el identificador del envío: ayuda a buscarlo en el registro del proveedor de correo.
+  console.log(`[correo] recuperación enviada (${info.messageId})`);
+}
+
+/** Versión con formato del mismo correo: un botón para crear la nueva contraseña. */
+function recoveryHtml(url: string) {
+  const link = url.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+  return `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#1d2a1f">
+  <h2 style="margin:0 0 16px">PLASTIMAD</h2>
+  <p>Recibimos una solicitud para restablecer tu contraseña.</p>
+  <p style="margin:24px 0"><a href="${link}" style="background:#415a34;color:#ffffff;padding:12px 20px;border-radius:6px;text-decoration:none;display:inline-block">Crear nueva contraseña</a></p>
+  <p style="font-size:13px;color:#5b6b5e">El enlace vence en 30 minutos. Si no lo solicitaste, ignora este mensaje.</p>
+</div>`;
 }
 
 /** En producción no se acepta la solicitud si el correo no está configurado. */

@@ -42,7 +42,7 @@ function mockApi(user: unknown, checkout: { status?: number; body: unknown } = {
 }
 
 function fillDelivery() {
-  fireEvent.change(screen.getByLabelText("Teléfono de contacto"), { target: { value: "099 123 4567" } });
+  fireEvent.change(screen.getByLabelText("Teléfono de contacto"), { target: { value: "0991234567" } });
   fireEvent.change(screen.getByLabelText("Ciudad o sector"), { target: { value: "Quito" } });
   fireEvent.change(screen.getByLabelText("Dirección de entrega"), {
     target: { value: "Av. Amazonas N24 y Colón, edificio Azul" },
@@ -126,9 +126,9 @@ describe("página del carrito", () => {
     renderAt("/carrito?comprar=1", <Route path="/carrito" element={<CartPage />} />);
     await screen.findByLabelText("Teléfono de contacto");
     fillDelivery();
-    fireEvent.change(screen.getByLabelText("Teléfono de contacto"), { target: { value: "abcdefgh" } });
+    fireEvent.change(screen.getByLabelText("Teléfono de contacto"), { target: { value: "099123456" } });
     fireEvent.submit(screen.getByRole("button", { name: /Confirmar pedido/ }).closest("form")!);
-    expect((await screen.findByRole("alert")).textContent).toBe("Escribe un teléfono válido.");
+    expect((await screen.findByRole("alert")).textContent).toBe("El teléfono debe tener 10 dígitos, solo números (por ejemplo 0991234567).");
     expect(fetchMock.mock.calls.some(([url]) => String(url).includes("checkout"))).toBe(false);
   });
 

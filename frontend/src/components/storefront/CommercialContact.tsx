@@ -255,9 +255,16 @@ export function CommercialContact({
               name="phone"
               type="tel"
               autoComplete="tel"
+              inputMode="numeric"
+              pattern="\d{10}"
+              title="10 dígitos, solo números"
+              placeholder="0991234567"
               defaultValue={deliveryDraft.phone ?? session.data.user.phone}
-              minLength={7}
-              maxLength={30}
+              minLength={10}
+              maxLength={10}
+              onInput={(e) => {
+                e.currentTarget.value = e.currentTarget.value.replace(/\D/g, "");
+              }}
               required
             />
           </label>

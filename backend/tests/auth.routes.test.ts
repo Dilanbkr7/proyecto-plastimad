@@ -150,11 +150,18 @@ describe("API de cuentas", () => {
     expect(response.headers.get("set-cookie")).toMatch(/plastimad_session=;/);
   });
 
-  it("recuperar contraseña no revela si el correo existe", async () => {
-    const response = await post("/auth/forgot", { email: "Nadie@Correo.com" });
+  it("recuperar contraseña: envía el enlace o avisa que no hay cuenta", async () => {
+    const response = await post("/auth/forgot", { email: "Ana@Correo.com" });
     expect(response.status).toBe(200);
-    expect((await response.json()).message).toMatch(/^Si existe una cuenta activa/);
-    expect(AuthService.requestReset).toHaveBeenCalledWith("nadie@correo.com");
+    expect((await response.json()).message).toBe("Te enviamos un enlace a tu correo para crear una nueva contraseña.");
+    expect(AuthService.requestReset).toHaveBeenCalledWith("ana@correo.com");
+    const { HttpError } = await import("../src/utils/http-error.js");
+    vi.mocked(AuthService.requestReset).mockRejectedValueOnce(
+      new HttpError(404, "No hay una cuenta registrada con ese correo."),
+    );
+    const missing = await post("/auth/forgot", { email: "nadie@correo.com" });
+    expect(missing.status).toBe(404);
+    expect((await missing.json()).error).toBe("No hay una cuenta registrada con ese correo.");
   });
 
   it("restablece la contraseña con un token válido y 12 caracteres", async () => {

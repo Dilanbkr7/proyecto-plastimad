@@ -28,7 +28,7 @@ const { RequestEventModel } = await import("../src/models/request-event.model.js
 const { ProductModel } = await import("../src/models/product.model.js");
 const { AnalysisModel } = await import("../src/models/analysis.model.js");
 const { PersonalizationService } = await import("../src/services/personalization.service.js");
-const { deliveryIssues } = await import("../src/utils/checkout-rules.js");
+const { deliveryIssues, PHONE_MESSAGE } = await import("../src/utils/checkout-rules.js");
 const { parseCheckout } = await import("../src/utils/checkout-validation.js");
 const { createApp } = await import("../src/app.js");
 
@@ -47,7 +47,7 @@ const product = (id: string, name: string, price_cents: number) =>
   ({ id, name, price_cents, colors: ["Negro carbón", "Tomate", "Celeste"], image_url: "/x.webp" }) as Product;
 const delivery = {
   full_name: "Ana Pérez",
-  phone: "099 123 4567",
+  phone: "0991234567",
   city: "Quito",
   address: "Av. Amazonas N24 y Colón, edificio Azul",
   reference: "Frente al parque",
@@ -89,8 +89,10 @@ const post = (data: unknown) =>
 describe("reglas de entrega", () => {
   it("acepta datos completos", () => expect(deliveryIssues(delivery)).toEqual([]));
   it("rechaza teléfono con letras o pocos dígitos y dirección corta", () => {
-    expect(deliveryIssues({ ...delivery, phone: "abc12345" })).toContain("Escribe un teléfono válido.");
-    expect(deliveryIssues({ ...delivery, phone: "(09) -- 12" })).toContain("El teléfono debe tener al menos 7 dígitos.");
+    expect(deliveryIssues({ ...delivery, phone: "abc1234567" })).toContain(PHONE_MESSAGE);
+    expect(deliveryIssues({ ...delivery, phone: "099123456" })).toContain(PHONE_MESSAGE);
+    expect(deliveryIssues({ ...delivery, phone: "09912345678" })).toContain(PHONE_MESSAGE);
+    expect(deliveryIssues({ ...delivery, phone: "099 123 4567" })).toContain(PHONE_MESSAGE);
     expect(deliveryIssues({ ...delivery, address: "Calle 1" })[0]).toMatch(/Dirección de entrega: escribe al menos 10/);
   });
   it("valida cantidad de 1 a 99 y hasta 30 líneas", () => {

@@ -392,13 +392,13 @@ export function ProductForm({
                   inputMode="decimal"
                   min="0.01"
                   step="0.01"
-                  max="300"
+                  max="200"
                   defaultValue={product.price_cents / 100 || ""}
                   placeholder="0,00"
                   required
                 />
               </span>
-              <small>Incluye IVA y transporte. Máximo $300 por unidad.</small>
+              <small>Incluye IVA y transporte. Máximo $200 por unidad.</small>
             </label>
           </div>
         </fieldset>

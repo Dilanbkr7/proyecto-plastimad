@@ -58,7 +58,7 @@ export const AuthController = {
     res.json({ ok: true });
   },
 
-  /** POST /api/auth/forgot: la respuesta no revela si el correo existe. */
+  /** POST /api/auth/forgot: avisa si el correo no tiene cuenta; si la tiene, envía el enlace. */
   async forgot(req: Request, res: Response) {
     const input = parseForgot(req.body);
     await limit(`forgot:${clientIp(req)}`, 10, 3600);
@@ -66,7 +66,7 @@ export const AuthController = {
     await AuthService.requestReset(input.email);
     res.json({
       message:
-        "Si existe una cuenta activa con ese correo, recibirás instrucciones para recuperar el acceso.",
+        "Te enviamos un enlace a tu correo para crear una nueva contraseña.",
     });
   },
 

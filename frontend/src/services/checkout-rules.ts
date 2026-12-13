@@ -10,9 +10,13 @@ export const CART_LINES_MAX = 30;
 /** Límite de un INT en la base de datos. */
 export const TOTAL_MAX_CENTS = 2147483647;
 
+/** Teléfono de Ecuador: 10 dígitos, solo números (por ejemplo 0991234567). */
+export const PHONE = /^\d{10}$/;
+export const PHONE_MESSAGE = "El teléfono debe tener 10 dígitos, solo números (por ejemplo 0991234567).";
+
 export const deliveryFields = [
   { name: "full_name", label: "Nombre de quien recibe", min: 3, max: 100 },
-  { name: "phone", label: "Teléfono de contacto", min: 7, max: 30 },
+  { name: "phone", label: "Teléfono de contacto", min: 10, max: 10 },
   { name: "city", label: "Ciudad o sector", min: 2, max: 100 },
   { name: "address", label: "Dirección de entrega", min: 10, max: 350 },
   { name: "reference", label: "Referencia del lugar", min: 5, max: 350 },
@@ -28,15 +32,12 @@ export function deliveryIssues(input: Partial<Record<DeliveryField, unknown>>): 
     const raw = input[field.name];
     const value = typeof raw === "string" ? raw.trim() : "";
     if (!value) issues.push(`${field.label}: es obligatorio.`);
-    else if (value.length < field.min)
+    else if (field.name === "phone") {
+      if (!PHONE.test(value)) issues.push(PHONE_MESSAGE);
+    } else if (value.length < field.min)
       issues.push(`${field.label}: escribe al menos ${field.min} caracteres.`);
     else if (value.length > field.max)
       issues.push(`${field.label}: escribe como máximo ${field.max} caracteres.`);
-    else if (field.name === "phone") {
-      if (!/^[+\d()\s-]+$/.test(value)) issues.push("Escribe un teléfono válido.");
-      else if (value.replace(/\D/g, "").length < 7)
-        issues.push("El teléfono debe tener al menos 7 dígitos.");
-    }
   }
   return issues;
 }

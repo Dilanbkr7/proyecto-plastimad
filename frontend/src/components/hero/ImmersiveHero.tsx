@@ -165,7 +165,8 @@ export function ImmersiveHero() {
       const travel = el.offsetHeight - stage.offsetHeight;
       if (travel <= 0) return;
       const progress = (window.scrollY - start) / travel;
-      if (progress <= 0 || progress >= 1) return;
+      // Pasada la última escena el scroll queda libre: así no se frena al bajar a la colección.
+      if (progress <= 0 || progress >= heroSettings.sceneStops.at(-1)!) return;
       const nearest = stops.reduce((a, b) => (Math.abs(b - progress) < Math.abs(a - progress) ? b : a));
       if (Math.abs(nearest - progress) * travel < 1) return;
       snapping?.kill();

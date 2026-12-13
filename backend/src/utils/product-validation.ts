@@ -63,7 +63,7 @@ export function parseProduct(input: unknown): ProductInput {
   const price = body.price_cents;
   if (typeof price !== "number" || !Number.isInteger(price) || price < 1)
     issues.push("price_cents: debe ser un número entero mayor que 0");
-  else if (price > PRICE_MAX_CENTS) issues.push("price_cents: El precio máximo es $300.");
+  else if (price > PRICE_MAX_CENTS) issues.push("price_cents: El precio máximo es $200.");
   if (!textList(body.colors)) issues.push("colors: elige entre 1 y 20 colores");
   else if (!(body.colors as string[]).every((c) => PLANTER_COLOR_NAMES.includes(c.trim())))
     issues.push(`colors: usa solo ${PLANTER_COLOR_NAMES.join(", ")}`);

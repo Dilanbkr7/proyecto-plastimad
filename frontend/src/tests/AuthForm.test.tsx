@@ -64,6 +64,17 @@ describe("formulario de acceso", () => {
     await waitFor(() => expect(screen.getByTestId("location").textContent).toBe("/panel"));
   });
 
+  it("el ojo muestra y oculta la contraseña", () => {
+    mockFetch(noSession);
+    renderAt("/acceso", routes);
+    const input = screen.getByLabelText(/^Contraseña/) as HTMLInputElement;
+    expect(input.type).toBe("password");
+    fireEvent.click(screen.getByRole("button", { name: "Mostrar contraseña" }));
+    expect(input.type).toBe("text");
+    fireEvent.click(screen.getByRole("button", { name: "Ocultar contraseña" }));
+    expect(input.type).toBe("password");
+  });
+
   it("exige 12 caracteres en la contraseña al registrarse", () => {
     renderAt("/registro", routes);
     expect(screen.getByLabelText(/^Contraseña/).getAttribute("minLength")).toBe("12");
@@ -82,7 +93,7 @@ describe("recuperar contraseña", () => {
 
   it("enlaza «Olvidé mi contraseña» y envía las instrucciones", async () => {
     const message =
-      "Si existe una cuenta activa con ese correo, recibirás instrucciones para recuperar el acceso.";
+      "Te enviamos un enlace a tu correo para crear una nueva contraseña.";
     const fetchMock = mockFetch(noSession, { body: { message } });
     renderAt("/acceso", recovery);
     fireEvent.click(screen.getByRole("link", { name: "Olvidé mi contraseña" }));
@@ -90,7 +101,7 @@ describe("recuperar contraseña", () => {
     fireEvent.change(screen.getByLabelText("Correo electrónico"), {
       target: { value: "ana@correo.com" },
     });
-    fireEvent.click(screen.getByRole("button", { name: /Enviar instrucciones/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Restablecer contraseña/ }));
     expect(await screen.findByText(message)).toBeTruthy();
     expect(fetchMock.mock.calls[1][0]).toBe("/api/auth/forgot");
   });

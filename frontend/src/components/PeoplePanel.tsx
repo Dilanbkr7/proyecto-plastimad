@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, errorMessage, useResource } from "../services/api";
 import { SUPPORT_EMAIL, type User } from "../types/user";
+import { PasswordInput } from "./PasswordInput";
 import { Empty, Loading, Notice } from "./Shared";
 export function UsersPanel() {
   const { data, error, loading, refresh } = useResource<{ users: User[] }>(
@@ -24,25 +25,6 @@ export function UsersPanel() {
       timeStyle: "short",
       timeZone: "America/Guayaquil",
     });
-  async function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setPending(true);
-    setNotice("");
-    const form = new FormData(event.currentTarget);
-    if (!selected) return;
-    try {
-      await api(`users/${selected.id}`, "PATCH", {
-        name: form.get("name"),
-        active: selected.active,
-      });
-      setSelected(null);
-      refresh();
-    } catch (e) {
-      setNotice(errorMessage(e));
-    } finally {
-      setPending(false);
-    }
-  }
   async function setActive(target: User, active: boolean) {
     setPending(true);
     setNotice("");
@@ -87,16 +69,10 @@ export function UsersPanel() {
               Cerrar ✕
             </button>
           </div>
-          <form className="p-form" key={user?.id} onSubmit={save}>
+          <div className="p-form" key={user?.id}>
             <label>
               Nombre
-              <input
-                name="name"
-                defaultValue={user?.name}
-                required
-                minLength={2}
-                maxLength={100}
-              />
+              <input value={user?.name ?? ""} readOnly />
             </label>
             {user && (
               <div className="p-account-state">
@@ -171,10 +147,7 @@ export function UsersPanel() {
               </div>
             )}
             {notice && <Notice error>{notice}</Notice>}
-            <button className="p-button" disabled={pending}>
-              {pending ? "Guardando…" : "Guardar usuario"}
-            </button>
-          </form>
+          </div>
         </section>
       )}
       <div className="p-table-wrap">
@@ -310,8 +283,15 @@ export function ProfilePanel({
             <input
               name="phone"
               type="tel"
+              inputMode="numeric"
+              pattern="\d{10}"
+              title="10 dígitos, solo números"
+              placeholder="0991234567"
               defaultValue={user.phone}
-              maxLength={40}
+              maxLength={10}
+              onInput={(e) => {
+                e.currentTarget.value = e.currentTarget.value.replace(/\D/g, "");
+              }}
             />
           </label>
           <label>
@@ -331,18 +311,16 @@ export function ProfilePanel({
         <form className="p-form" onSubmit={(e) => save(e, "password")}>
           <label>
             Contraseña actual
-            <input
+            <PasswordInput
               name="current"
-              type="password"
               autoComplete="current-password"
               required
             />
           </label>
           <label>
             Nueva contraseña
-            <input
+            <PasswordInput
               name="password"
-              type="password"
               autoComplete="new-password"
               minLength={12}
               maxLength={128}
