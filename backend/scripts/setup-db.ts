@@ -18,6 +18,7 @@ const connection = await mysql.createConnection({
   user: env.db.user,
   password: env.db.password,
   allowPublicKeyRetrieval: env.db.allowPublicKeyRetrieval,
+  ssl: env.db.ssl,
   multipleStatements: true,
 });
 try {

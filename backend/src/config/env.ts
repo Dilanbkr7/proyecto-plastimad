@@ -5,6 +5,9 @@ const dbHost = process.env.DB_HOST ?? "localhost";
 // contraseña. Pedirla sin cifrado solo es seguro si MySQL está en el mismo
 // computador (no viaja por la red), así que se permite únicamente en localhost.
 const localDb = ["localhost", "127.0.0.1", "::1"].includes(dbHost);
+// DB_SSL=true: la conexión con una base en internet (Railway) viaja cifrada.
+// Railway usa un certificado propio que no está firmado por una autoridad pública.
+const dbSsl = process.env.DB_SSL === "true" ? { rejectUnauthorized: false } : undefined;
 
 /** Configuración leída de las variables de entorno (archivo .env). */
 export const env = {
@@ -17,6 +20,7 @@ export const env = {
     password: process.env.DB_PASSWORD ?? "",
     database: process.env.DB_NAME ?? "plastimad",
     allowPublicKeyRetrieval: localDb,
+    ssl: dbSsl,
   },
   /** Hugging Face: token y Spaces de Gradio para la personalización. */
   hf: {
