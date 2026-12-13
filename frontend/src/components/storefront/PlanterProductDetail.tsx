@@ -11,9 +11,9 @@ import s from "./PlanterProductDetail.module.css";
 // El visor 3D (Three.js) se descarga solo cuando el cliente pide "Ver en 3D".
 const PlanterModelViewer = lazy(() => import("../PlanterModelViewer"));
 
-export type DetailView = "photo" | "detail" | "3d";
+export type DetailView = "photo" | "3d";
 
-/** Ficha de la maceta: foto, detalle, visor 3D, colores, medidas y cantidad. */
+/** Ficha de la maceta: foto, visor 3D, colores, medidas y cantidad. */
 export function PlanterProductDetail({
   product,
   onClose,
@@ -85,16 +85,12 @@ export function PlanterProductDetail({
                     src={product.image_url}
                     name={product.name}
                     color={activeColor}
-                    zoom={view === "detail"}
                   />
                 )}
               </div>
               <div className={s.views}>
                 <button type="button" aria-pressed={view === "photo"} onClick={() => setView("photo")}>
                   <Icon name="leaf" /> Vista del producto
-                </button>
-                <button type="button" aria-pressed={view === "detail"} onClick={() => setView("detail")}>
-                  <Icon name="plus" /> Ver detalle
                 </button>
                 {modelUrl && (
                   <button type="button" aria-pressed={view === "3d"} onClick={() => setView("3d")}>
@@ -103,15 +99,7 @@ export function PlanterProductDetail({
                   </button>
                 )}
               </div>
-              <p className={s.note}>
-                {view === "3d"
-                  ? activeColor === "Negro carbón"
-                    ? "Modelo 3D del producto. Gira y explora cada ángulo."
-                    : "Vista 3D con referencia digital del color. El tono final se confirma con el equipo."
-                  : activeColor === "Negro carbón" || product.image_url.startsWith("/api/")
-                    ? "Fotografía original del producto."
-                    : "Referencia digital del color. El tono final se confirma con el equipo."}
-              </p>
+              {view === "3d" && <p className={s.note}>Gira y explora cada ángulo.</p>}
             </div>
             <div className={s.info}>
               <span className={s.kicker}>DISEÑO QUE ENCUENTRA SU LUGAR</span>
@@ -155,10 +143,6 @@ export function PlanterProductDetail({
                     {productSize(product) ? `${productSize(product)} · ` : ""}
                     {dimensions(product)}
                   </dd>
-                </div>
-                <div>
-                  <dt>Disponibilidad</dt>
-                  <dd>Consulta con el equipo</dd>
                 </div>
               </dl>
             </div>
