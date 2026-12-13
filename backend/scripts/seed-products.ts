@@ -5,9 +5,10 @@
  */
 import { closePool, transaction } from "../src/config/db.js";
 import { planterCollection } from "../src/data/planter-collection.js";
+import { PLANTER_COLOR_NAMES } from "../src/utils/product-rules.js";
 
 /** Colores autorizados para las macetas base. */
-const BASE_COLORS = ["Negro carbón", "Tomate", "Celeste"];
+const BASE_COLORS = PLANTER_COLOR_NAMES;
 
 try {
   await transaction(async (db) => {

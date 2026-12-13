@@ -114,9 +114,10 @@ describe("Asistente PLASTIMAD", () => {
         new Response(JSON.stringify({ content: "Cónica: $35,00 por unidad.", mode: "catalog", notice: "Respuestas basadas en información publicada de PLASTIMAD." })),
       ),
     );
-    renderAt("/", <Route path="/" element={<VirtualAssistant product={products[1]} />} />);
+    renderAt("/", <Route path="/" element={<VirtualAssistant />} />);
     fireEvent.click(screen.getByRole("button", { name: /Asistente PLASTIMAD/ }));
-    fireEvent.click(screen.getByRole("button", { name: "¿Cuál es el precio?" }));
+    expect(screen.getByText("todas las macetas")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "¿Cuáles son los precios?" }));
     expect(await screen.findByText("Cónica: $35,00 por unidad.")).toBeTruthy();
     expect(screen.queryByText(/OpenAI/)).toBeNull();
   });

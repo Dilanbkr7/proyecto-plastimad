@@ -6,6 +6,7 @@ import {
   DESCRIPTION_MIN,
   NAME_MAX,
   NAME_MIN,
+  PLANTER_COLOR_NAMES,
   PRICE_MAX_CENTS,
   categoryProblem,
   descriptionProblem,
@@ -64,6 +65,8 @@ export function parseProduct(input: unknown): ProductInput {
     issues.push("price_cents: debe ser un número entero mayor que 0");
   else if (price > PRICE_MAX_CENTS) issues.push("price_cents: El precio máximo es $300.");
   if (!textList(body.colors)) issues.push("colors: elige entre 1 y 20 colores");
+  else if (!(body.colors as string[]).every((c) => PLANTER_COLOR_NAMES.includes(c.trim())))
+    issues.push(`colors: usa solo ${PLANTER_COLOR_NAMES.join(", ")}`);
   if (!textList(body.sizes)) issues.push("sizes: indica el tamaño");
   const model = body.model_url ?? "";
   if (typeof model !== "string" || !(model === "" || MODEL_FILE.test(model) || uploadedMedia("model").test(model)))

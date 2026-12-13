@@ -29,6 +29,7 @@ Edita `backend/.env` con el usuario y la contraseña de tu MySQL, y define
 npm run db:setup       # crea la base "plastimad" y sus tablas
 npm run admin:create   # crea la cuenta de administrador
 npm run db:seed        # carga las 6 macetas base
+npm run db:colors      # deja en cada producto solo Negro carbón, Tomate y Celeste
 npm run dev            # API en http://localhost:4000/api
 ```
 
@@ -225,8 +226,12 @@ Para probarlo a mano: entra como administrador a `/admin` → «Base de datos» 
   y se ve en «Mis pedidos» y en la bandeja del administrador.
 - La foto se prepara en el navegador (orientación correcta, máximo 960 px, WebP) antes de enviarla.
 - Límites: 6 propuestas por hora por persona, 18 por hora en total y una en curso a la vez.
-- El asistente no usa servicios externos: reconoce el tema de la pregunta (precio, colores, medidas…) y
-  responde con la ficha publicada.
+- El asistente no usa servicios externos. Consulta todas las macetas activas de la base de datos (una maceta
+  nueva entra sola). Si la pregunta nombra una maceta («la cónica») responde sobre ella; si no, sobre todas.
+  Reconoce el tema por palabras relacionadas («precio», «cuestan», «valor», «tamaño», «altura», «material»…);
+  la lista está en `backend/src/utils/assistant.ts` (`topicKeywords`) y se puede ampliar.
+- Colores de todo el sistema: Negro carbón, Tomate y Celeste (`PLANTER_COLORS` en product-rules). El servidor
+  rechaza otros colores.
 
 Configuración en `backend/.env`: `HF_TOKEN` (token de Hugging Face). Para probar sin gastar la cuota usa
 `HF_SIMULATE=true`: la propuesta se marca como «Modo de prueba», muestra tu misma foto y elige una maceta del catálogo.

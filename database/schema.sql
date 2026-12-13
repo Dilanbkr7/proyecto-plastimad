@@ -59,7 +59,7 @@ CREATE TABLE IF NOT EXISTS products (
   category    VARCHAR(255) NOT NULL,
   price_cents INT          NOT NULL,
   unit        VARCHAR(30)  NOT NULL DEFAULT 'unidad',
-  colors      JSON         NOT NULL DEFAULT (JSON_ARRAY('Nogal', 'Carbón', 'Arena')),
+  colors      JSON         NOT NULL DEFAULT (JSON_ARRAY('Negro carbón', 'Tomate', 'Celeste')),
   sizes       JSON         NOT NULL DEFAULT (JSON_ARRAY('S', 'M', 'L')),
   model_url   VARCHAR(500) NOT NULL DEFAULT '/models/maceta.glb',
   image_url   VARCHAR(500) NOT NULL DEFAULT '',

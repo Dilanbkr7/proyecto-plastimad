@@ -1,10 +1,10 @@
 import { useRef, useState, type FormEvent } from "react";
 import { api, errorMessage } from "../../services/api";
-import type { Product } from "../../types/product";
 import { Icon } from "../Icons";
 import s from "./LandingFeatures.module.css";
 type Reply = { content: string; mode: "catalog" | "ai"; notice: string };
-export function VirtualAssistant({ product }: { product: Product }) {
+/** Asistente de la tienda: consulta todas las macetas publicadas en la base de datos. */
+export function VirtualAssistant() {
   const dialog = useRef<HTMLDialogElement>(null);
   const log = useRef<HTMLDivElement>(null);
   const [messages, setMessages] = useState<
@@ -21,10 +21,7 @@ export function VirtualAssistant({ product }: { product: Product }) {
     setInput("");
     setMessages((old) => [...old, { role: "user", text: value }]);
     try {
-      const result = await api<Reply>("assistant", "POST", {
-        message: value,
-        product_id: product.id,
-      });
+      const result = await api<Reply>("assistant", "POST", { message: value });
       setMessages((old) => [
         ...old,
         { role: "assistant", text: result.content, mode: result.mode },
@@ -84,7 +81,7 @@ export function VirtualAssistant({ product }: { product: Product }) {
         <div className={s.chatContext}>
           <Icon name="leaf" />
           <span>
-            Consultando: <strong>{product.name}</strong>
+            Consultando: <strong>todas las macetas</strong>
           </span>
         </div>
         <div
@@ -124,10 +121,10 @@ export function VirtualAssistant({ product }: { product: Product }) {
         </div>
         <div className={s.suggestions}>
           {[
-            "¿Qué características tiene?",
-            "¿Cuál es el precio?",
+            "¿Qué macetas tienen?",
+            "¿Cuáles son los precios?",
             "¿Qué colores hay?",
-            "¿Cuánto mide?",
+            "¿Cuánto miden?",
           ].map((q) => (
             <button key={q} disabled={pending} onClick={() => void send(q)}>
               {q}

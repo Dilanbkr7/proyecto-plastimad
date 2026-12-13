@@ -1,12 +1,8 @@
 import type { Product } from "../types/product";
+import { PLANTER_COLORS } from "./product-rules";
 
 /** Colores de fabricación. El modelo 3D se sube en Negro carbón y se tiñe con los demás. */
-export const planterColors = [
-  { id: "negro", name: "Negro carbón", hex: "#30322e" },
-  { id: "tomate", name: "Tomate", hex: "#bb5134" },
-  { id: "verde", name: "Verde naturaleza", hex: "#447043" },
-  { id: "celeste", name: "Celeste", hex: "#8bbbd4" },
-];
+export const planterColors = PLANTER_COLORS;
 
 /** Las 6 macetas base (id fijos) y el nombre de su modelo en public/models/coleccion. */
 export const planterCollection = [

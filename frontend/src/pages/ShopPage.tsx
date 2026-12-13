@@ -72,7 +72,7 @@ export function ShopPage() {
         <a href="#">Volver arriba ↑</a>
       </footer>
 
-      <VirtualAssistant product={product} />
+      <VirtualAssistant />
     </div>
   );
 }

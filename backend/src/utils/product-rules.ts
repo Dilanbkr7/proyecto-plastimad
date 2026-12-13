@@ -14,6 +14,14 @@ export const PRICE_MAX_CENTS = 30000;
 export const FEEDBACK_SUBJECT_MAX = 20;
 export const FEEDBACK_MESSAGE_MAX = 30;
 
+/** Colores de PLASTIMAD para todo el sistema: catálogo, vista 3D, carrito y personalización. */
+export const PLANTER_COLORS = [
+  { id: "negro", name: "Negro carbón", hex: "#30322e" },
+  { id: "tomate", name: "Tomate", hex: "#bb5134" },
+  { id: "celeste", name: "Celeste", hex: "#8bbbd4" },
+] as const;
+export const PLANTER_COLOR_NAMES: string[] = PLANTER_COLORS.map((c) => c.name);
+
 /** Forma comparable de un nombre: sin tildes, sin mayúsculas y sin espacios repetidos. */
 export function normalizeName(value: string) {
   return value

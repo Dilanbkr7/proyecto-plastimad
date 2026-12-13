@@ -42,39 +42,57 @@ beforeAll(async () => {
 afterAll(() => server.close());
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(ProductModel.findFeatured).mockResolvedValue(conica);
   vi.mocked(ProductModel.list).mockResolvedValue([conica, hexagonal]);
 });
 const ask = (message: string) =>
   fetch(base, {
     method: "POST",
     headers: { "Content-Type": "application/json", Origin: "http://localhost:5173" },
-    body: JSON.stringify({ message, product_id: conica.id }),
+    body: JSON.stringify({ message }),
   });
 
 describe("asistente de la tienda", () => {
-  it("reconoce temas por palabras clave", () => {
+  it("reconoce temas por palabras relacionadas", () => {
     expect(detectTopics("¿Cuánto cuesta y qué colores hay?")).toEqual(["price", "colors"]);
+    expect(detectTopics("dime el valor")).toEqual(["price"]);
+    expect(detectTopics("¿Cuánto cuestan?")).toEqual(["price"]);
+    expect(detectTopics("¿Qué tamaño tienen?")).toEqual(["dimensions"]);
+    expect(detectTopics("¿Qué altura tiene?")).toEqual(["dimensions"]);
+    expect(detectTopics("¿De qué material son?")).toEqual(["features"]);
+    expect(detectTopics("Quiero ver la información de una solicitud")).toEqual(["contact"]);
     expect(detectTopics("hola")).toEqual(["unknown"]);
   });
 
-  it("responde precio y medidas con los datos publicados", async () => {
-    const data = await (await ask("¿Cuál es el precio y cuánto mide?")).json();
+  it("sin nombrar maceta, responde con todas las macetas de la base de datos", async () => {
+    const data = await (await ask("¿Cuál es el precio y cuánto miden?")).json();
     expect(data.mode).toBe("catalog");
     expect(data.content).toContain("Cónica: $35,00 por unidad · referencial");
-    expect(data.content).toContain("60 × 60 × 70 cm");
+    expect(data.content).toContain("Hexagonal: $22,00 por unidad · referencial");
+    expect(data.content).toContain("Hexagonal: 60 × 60 × 70 cm");
   });
 
-  it("si nombra otra maceta, responde sobre esa", async () => {
+  it("si nombra una maceta, responde solo sobre esa", async () => {
     const data = await (await ask("¿Qué colores tiene la hexagonal?")).json();
-    expect(data.product_id).toBe(hexagonal.id);
-    expect(data.content).toContain("Colores publicados para Hexagonal");
+    expect(data.content).toBe("Hexagonal: Negro carbón, Tomate y Celeste.");
+    const price = await (await ask("precio de la conica")).json();
+    expect(price.content).toContain("Cónica: $35,00");
+    expect(price.content).not.toContain("Hexagonal");
   });
 
-  it("lista la colección cuando se pide el catálogo", async () => {
-    const data = await (await ask("Muéstrame el catálogo")).json();
-    expect(data.content).toContain("Colección publicada de PLASTIMAD:");
-    expect(data.content).toContain("Hexagonal: $22,00");
+  it("una maceta nueva en la base de datos entra sola en las respuestas", async () => {
+    const nueva = planter("3cc67eb1-e5b8-4fc8-9d4f-100000000099", "Rectangular", 4000);
+    vi.mocked(ProductModel.list).mockResolvedValue([conica, hexagonal, nueva]);
+    const all = await (await ask("¿Qué macetas tienen?")).json();
+    expect(all.content).toContain("Estas son las 3 macetas de PLASTIMAD");
+    expect(all.content).toContain("Rectangular: $40,00");
+    const one = await (await ask("Háblame de la rectangular")).json();
+    expect(one.content).toContain("Rectangular: Maceta de madera plástica reciclada.");
+    expect(one.content).toContain("Precio: $40,00");
+  });
+
+  it("si todas comparten colores lo dice una sola vez", async () => {
+    const data = await (await ask("¿Qué colores hay?")).json();
+    expect(data.content).toBe("Todas las macetas están disponibles en Negro carbón, Tomate y Celeste.");
   });
 
   it("valida la pregunta", async () => {

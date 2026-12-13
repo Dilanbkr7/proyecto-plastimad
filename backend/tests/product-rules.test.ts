@@ -31,6 +31,12 @@ describe("reglas del catálogo", () => {
     expect(duplicateOf("Hexagonal", list)).toBeUndefined();
   });
 
+  it("solo acepta los colores de PLASTIMAD: Negro carbón, Tomate y Celeste", () => {
+    const input = { ...base, price_cents: 3500 };
+    expect(parseProduct({ ...input, colors: ["Negro carbón", "Tomate", "Celeste"] }).colors).toHaveLength(3);
+    expect(() => parseProduct({ ...input, colors: ["Verde naturaleza"] })).toThrow();
+  });
+
   it("acepta nombres reales", () => {
     for (const name of ["Cónica", "Cuadrada alta", "Maceta 2-en-1 (XL)"])
       expect(nameProblem(name), name).toBeNull();

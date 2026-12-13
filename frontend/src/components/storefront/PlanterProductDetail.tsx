@@ -43,7 +43,7 @@ export function PlanterProductDetail({
     else if (!product && el.open) el.close();
   }, [product]);
   const colors =
-    product?.colors.filter((name) => planterColors.some((c) => c.name === name && c.id !== "verde")) || [];
+    product?.colors.filter((name) => planterColors.some((c) => c.name === name)) || [];
   const activeColor = colors.includes(color) ? color : colors[0] || "";
   const modelUrl = product ? productModelUrl(product) : "";
   return (

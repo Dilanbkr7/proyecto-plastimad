@@ -2,14 +2,11 @@
  * Reglas de la personalización con IA. Las usan el formulario y el servidor.
  * Debe ser igual a frontend/src/services/personalization-rules.ts.
  */
+import { PLANTER_COLORS } from "./product-rules.js";
 import type { Product } from "../types/product.js";
 
-/** Colores confirmados por PLASTIMAD para las propuestas (deben existir en products.colors). */
-export const personalizationColors = [
-  { name: "Negro carbón", hex: "#30322e" },
-  { name: "Tomate", hex: "#bb5134" },
-  { name: "Celeste", hex: "#8bbbd4" },
-] as const;
+/** Colores de las propuestas: los mismos de todo el sistema (product-rules). */
+export const personalizationColors = PLANTER_COLORS;
 export const EXPECTED_PRODUCTS = 6;
 /** Las 6 macetas base y su foto local de referencia. */
 export const personalizationProducts: Record<string, string> = {
