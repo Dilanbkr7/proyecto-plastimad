@@ -4,14 +4,16 @@ import { BrandMark } from "./Icons";
 import { ThemeToggle } from "./ThemeToggle";
 import { CatalogPanel } from "./CatalogPanel";
 import { ProfilePanel, UsersPanel } from "./PeoplePanel";
+import { RequestsPanel } from "./RequestsPanel";
 import { Notice } from "./Shared";
 import { api, errorMessage } from "../services/api";
 import type { User } from "../types/user";
 import s from "./Dashboard.module.css";
 
-// Vistas disponibles. Los demás módulos (pedidos, quejas y sugerencias,
-// base de datos) agregan aquí sus pestañas.
+// Vistas disponibles. Los demás módulos (quejas y sugerencias, base de datos)
+// agregan aquí sus pestañas.
 const views: Record<string, [string, string]> = {
+  requests: ["Pedidos y mensajes", "Selecciona un pedido para ver sus productos y conversar."],
   catalog: ["Productos", "Administra las macetas, sus colores y precios."],
   users: ["Clientes y cuentas", "Consulta los registros, últimos accesos y permisos."],
   profile: ["Mi cuenta", "Actualiza tus datos y contraseña."],
@@ -19,6 +21,12 @@ const views: Record<string, [string, string]> = {
 
 // Trazos de 24 px, mismo estilo que Icons.
 const tabIcons: Record<string, ReactNode> = {
+  requests: (
+    <>
+      <path d="M4 6h16v12H4z" />
+      <path d="m4 7 8 6 8-6" />
+    </>
+  ),
   catalog: (
     <>
       <path d="M5 10h14l-1.6 9H6.6z" />
@@ -54,20 +62,23 @@ function TabIcon({ id }: { id: string }) {
 export function Dashboard({
   initialUser,
   initialView,
+  initialRequest,
 }: {
   initialUser: User;
   initialView?: string | null;
+  initialRequest?: string | null;
 }) {
   const navigateTo = useNavigate();
   const [user, setUser] = useState(initialUser);
   const admin = user.role === "administrator";
-  const allowed = admin ? ["catalog", "users", "profile"] : ["profile"];
-  const tabList = admin ? ["catalog", "users"] : [];
-  const fallback = allowed[0];
+  const allowed = admin ? ["requests", "catalog", "users", "profile"] : ["requests", "profile"];
+  const tabList = admin ? ["requests", "catalog", "users"] : ["requests"];
+  // Los enlaces sin vista abren la bandeja de pedidos.
   const [view, setView] = useState(
-    initialView && allowed.includes(initialView) ? initialView : fallback,
+    initialView && allowed.includes(initialView) ? initialView : "requests",
   );
   const [notice, setNotice] = useState("");
+  const [request, setRequest] = useState(initialRequest || "");
   const tabs = useRef<HTMLElement>(null);
   // En pantallas angostas la barra se desplaza: mantiene visible la pestaña activa.
   useEffect(() => {
@@ -75,10 +86,15 @@ export function Dashboard({
       ?.querySelector<HTMLElement>('[aria-current="page"]')
       ?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
   }, [view]);
-  function navigate(next: string) {
+  function navigate(next: string, requestId = "") {
     setView(next);
     setNotice("");
-    window.history.replaceState(null, "", `${admin ? "/admin" : "/panel"}?view=${next}`);
+    setRequest(requestId);
+    window.history.replaceState(
+      null,
+      "",
+      `${admin ? "/admin" : "/panel"}?view=${next}${requestId ? `&pedido=${encodeURIComponent(requestId)}` : ""}`,
+    );
   }
   async function logout() {
     try {
@@ -126,18 +142,25 @@ export function Dashboard({
                 onClick={() => navigate(id)}
               >
                 <TabIcon id={id} />
-                {views[id][0]}
+                {!admin && id === "requests" ? "Mis pedidos" : views[id][0]}
               </button>
             ))}
           </nav>
         </div>
         <div className={s.heading}>
           <div>
-            <h1>{views[view][0]}</h1>
-            <p>{views[view][1]}</p>
+            <h1>{view === "requests" && !admin ? "Mis pedidos" : views[view][0]}</h1>
+            <p>
+              {view === "requests" && !admin
+                ? "Abre un pedido para ver tus productos o escribir a PLASTIMAD."
+                : views[view][1]}
+            </p>
           </div>
         </div>
         {notice && <Notice error>{notice}</Notice>}
+        {view === "requests" && (
+          <RequestsPanel key={request || "orders"} admin={admin} userId={user.id} initialRequest={request} />
+        )}
         {view === "catalog" && admin && <CatalogPanel admin />}
         {view === "users" && admin && <UsersPanel />}
         {view === "profile" && <ProfilePanel user={user} onUpdate={setUser} />}

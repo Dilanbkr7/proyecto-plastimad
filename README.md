@@ -153,6 +153,27 @@ Reglas (en `checkout-rules.ts`, igual en frontend y backend):
 
 Para probarlo a mano: con una cuenta de cliente, abre una maceta y usa «Comprar ahora», o agrega varias al carrito y entra a `/carrito` → «Finalizar compra». Sin sesión, el formulario te lleva a crear cuenta y vuelve a la compra.
 
+## Módulo de pedidos y mensajes
+
+| Método | Ruta | Quién | Qué hace |
+| --- | --- | --- | --- |
+| GET | `/api/requests` | Sesión | Pedidos: todos (administrador) o los propios (cliente), los más recientes primero |
+| GET | `/api/requests/:id` | Sesión | Pedido con su conversación (las notas internas solo las ve el administrador) |
+| PATCH | `/api/requests/:id` | Sesión | Mensaje (`message`), cambio de estado (`status`) o calificación (`rating`) |
+
+Reglas (en `request-rules.ts`, igual en frontend y backend):
+
+- Seguimiento: Recibido → Confirmado → Enviado → Entregado, o Cancelado. Un pedido entregado se puede reabrir (vuelve a Enviado).
+- El administrador avanza el estado; el cliente solo puede cancelar antes del envío. Otro cambio responde 409 «Ese cambio de estado no está permitido.».
+- Mensajes de hasta 3000 caracteres. La conversación sigue abierta después de Entregado y se cierra al cancelar.
+- Calificación de 1 a 5 estrellas: solo el cliente, cuando el pedido está Entregado y una sola vez. Queda un mensaje automático en la conversación.
+- Los pedidos solo se crean al comprar (`POST /api/checkout`); no hay creación manual desde el panel.
+
+Para probarlo a mano: compra con una cuenta de cliente y abre «Mis pedidos» (`/panel`). En otra ventana
+(o en modo incógnito) entra como administrador a `/admin`, abre el pedido, escribe un mensaje y usa
+«Confirmar pedido», «Marcar como enviado» y «Marcar como entregado». El cliente ve los cambios en
+unos segundos y, al llegar a Entregado, se abre la ventana de 5 estrellas.
+
 ## Pruebas
 
 ```bash
@@ -162,7 +183,7 @@ cd frontend && npm test
 
 ### Postman
 
-Importa las colecciones de `postman/` (cuentas, productos, tienda y carrito). Postman guarda la
+Importa las colecciones de `postman/` (cuentas, productos, tienda, carrito y pedidos). Postman guarda la
 cookie de sesión automáticamente entre peticiones.
 
 Las peticiones POST y PATCH deben llevar el encabezado

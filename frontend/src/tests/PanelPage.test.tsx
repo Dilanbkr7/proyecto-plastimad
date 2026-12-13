@@ -21,15 +21,22 @@ describe("paneles por rol", () => {
   });
 
   it("un cliente no puede abrir /admin", async () => {
-    mockFetch({ body: { user: customer } }, { body: { user: customer } });
+    mockFetch({ body: { user: customer } }, { body: { user: customer } }, { body: { requests: [] } });
     renderAt("/admin", routes);
     await waitFor(() => expect(location()).toBe("/panel"));
-    expect(await screen.findByRole("heading", { name: "Mi cuenta" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Mis pedidos" })).toBeTruthy();
   });
 
-  it("el administrador abre «Productos» y puede ir a «Clientes y cuentas»", async () => {
-    mockFetch({ body: { user: admin } }, { body: { products: [] } });
+  it("el administrador abre «Pedidos y mensajes» por defecto", async () => {
+    mockFetch({ body: { user: admin } }, { body: { requests: [] } });
     renderAt("/admin", routes);
+    expect(await screen.findByRole("heading", { name: "Pedidos y mensajes" })).toBeTruthy();
+    expect(await screen.findByText("Bandeja de pedidos")).toBeTruthy();
+  });
+
+  it("el administrador abre «Productos»", async () => {
+    mockFetch({ body: { user: admin } }, { body: { products: [] } });
+    renderAt("/admin?view=catalog", routes);
     expect(await screen.findByRole("heading", { name: "Productos" })).toBeTruthy();
   });
 
@@ -46,7 +53,7 @@ describe("paneles por rol", () => {
 
   it("el cliente ve sus datos en «Mi cuenta»", async () => {
     mockFetch({ body: { user: customer } });
-    renderAt("/panel", routes);
+    renderAt("/panel?view=profile", routes);
     expect(await screen.findByRole("heading", { name: "Mi cuenta" })).toBeTruthy();
     expect((screen.getByLabelText("Nombre") as HTMLInputElement).value).toBe("Ana Cliente");
     expect(screen.queryByText("Clientes y cuentas")).toBeNull();

@@ -31,5 +31,5 @@ export function PanelPage({ area }: { area: "panel" | "admin" }) {
   if (!user) return <Navigate to="/acceso" replace />;
   if (area === "panel" && user.role === "administrator") return <Navigate to="/admin" replace />;
   if (area === "admin" && user.role !== "administrator") return <Navigate to="/panel" replace />;
-  return <Dashboard initialUser={user} initialView={params.get("view")} />;
+  return <Dashboard initialUser={user} initialView={params.get("view")} initialRequest={params.get("pedido")} />;
 }
