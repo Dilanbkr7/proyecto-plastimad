@@ -95,6 +95,13 @@ describe("asistente de la tienda", () => {
     expect(data.content).toBe("Todas las macetas están disponibles en Negro carbón, Tomate y Celeste.");
   });
 
+  it("si no entiende la pregunta, ofrece contactar a un asesor de PLASTIMAD", async () => {
+    const data = await (await ask("¿Cómo se ven las notas en el SAEW de la EPN?")).json();
+    expect(data.content).toContain("No encontré esa información en el catálogo de PLASTIMAD");
+    expect(data.content).toContain("asesor de PLASTIMAD");
+    expect(data.content).toContain("Cónica");
+  });
+
   it("valida la pregunta", async () => {
     expect((await ask("")).status).toBe(400);
     expect((await ask("x".repeat(1001))).status).toBe(400);

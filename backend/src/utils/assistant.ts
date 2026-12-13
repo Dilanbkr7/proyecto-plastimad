@@ -80,6 +80,10 @@ export function namedProducts(message: string, products: Product[]) {
   return products.filter((p) => text.includes(normalize(p.name)));
 }
 
+/** Respuesta cuando la pregunta no tiene relación con el catálogo de PLASTIMAD. */
+export const OUT_OF_SCOPE =
+  "No encontré esa información en el catálogo de PLASTIMAD. Para consultas que no aparecen aquí, puedes contactar a un asesor de PLASTIMAD con «Prefiero atención comercial» o escribirnos en «Te escuchamos».";
+
 const list = (items: string[]) =>
   items.length > 1 ? `${items.slice(0, -1).join(", ")} y ${items[items.length - 1]}` : (items[0] ?? "");
 
@@ -124,7 +128,7 @@ export function answerFromCatalog(topics: Topic[], named: Product[], all: Produc
     unknown: () =>
       named.length
         ? named.map(sheet).join("\n\n")
-        : `Puedo ayudarte con precios, medidas, colores y características de nuestras macetas: ${list(all.map((p) => p.name))}. Pregúntame, por ejemplo, «¿cuánto cuesta la ${all[0].name}?».`,
+        : `${OUT_OF_SCOPE}\n\nYo puedo ayudarte con precios, medidas, colores y características de nuestras macetas: ${list(all.map((p) => p.name))}. Pregúntame, por ejemplo, «¿cuánto cuesta la ${all[0].name}?».`,
   };
   // Si pide el catálogo junto con otro tema (por ejemplo «precios de todas»), basta con el otro tema.
   const chosen = topics.length > 1 ? topics.filter((t) => t !== "catalog") : topics;
