@@ -12,7 +12,7 @@ export const CATEGORY_MAX = 20;
 export const NEW_NAME_MIN = 10;
 export const NEW_NAME_MAX = 30;
 export const NEW_DESCRIPTION_MIN = 10;
-export const NEW_DESCRIPTION_MAX = 40;
+export const NEW_DESCRIPTION_MAX = 80;
 /** Medida máxima de alto, ancho y profundidad, en centímetros. */
 export const MEASURE_MAX_CM = 500;
 /** Precio máximo por unidad: 200 dólares, en centavos. */

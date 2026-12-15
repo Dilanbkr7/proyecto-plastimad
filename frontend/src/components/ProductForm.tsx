@@ -253,6 +253,16 @@ export function ProductForm({
       setNotice("Elige al menos un color disponible.");
       return;
     }
+    if (!currentPhoto || !currentModel) {
+      setNotice(
+        !currentPhoto && !currentModel
+          ? "Sube la foto y el modelo 3D (.glb) para publicar la maceta."
+          : !currentPhoto
+            ? "Falta la foto de la maceta. Súbela para poder publicarla."
+            : "Falta el modelo 3D (.glb). Súbelo para poder publicar la maceta.",
+      );
+      return;
+    }
     if (modelStep) {
       setNotice("Espera a que termine de comprimirse el modelo 3D.");
       return;
@@ -571,6 +581,7 @@ export function ProductForm({
                       url={currentModel}
                       name={product.name || "Nuevo producto"}
                       color={shownColor}
+                      plain
                     />
                   </Suspense>
                 ) : (

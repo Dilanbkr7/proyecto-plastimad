@@ -88,11 +88,11 @@ describe("API de productos", () => {
     expect((await response.json()).error).toBe("El nombre debe tener al menos 10 caracteres.");
   });
 
-  it("al crear: nombre de 10 a 30, descripción de 10 a 40 y medidas hasta 500 cm", async () => {
+  it("al crear: nombre de 10 a 30, descripción de 10 a 80 y medidas hasta 500 cm", async () => {
     const long = await send("POST", "/products", { ...body, name: "Maceta cuadrada alta de terraza grande" });
     expect((await long.json()).error).toMatch(/máximo 30 caracteres/);
-    const text = await send("POST", "/products", { ...body, description: "Una maceta sobria de líneas limpias y modernas." });
-    expect((await text.json()).error).toMatch(/máximo 40 caracteres/);
+    const text = await send("POST", "/products", { ...body, description: "Una maceta sobria de líneas limpias y modernas, ideal para terrazas, patios y balcones." });
+    expect((await text.json()).error).toMatch(/máximo 80 caracteres/);
     const tall = await send("POST", "/products", { ...body, height_cm: 501 });
     expect(tall.status).toBe(400);
   });

@@ -134,10 +134,13 @@ export default function PlanterModelViewer({
   url,
   name,
   color,
+  plain = false,
 }: {
   url: string;
   name: string;
   color: string;
+  /** Sin textos encima ni debajo (vista previa del panel de productos). */
+  plain?: boolean;
 }) {
   const [ready, setReady] = useState(false);
   const [lost, setLost] = useState(false);
@@ -174,10 +177,12 @@ export default function PlanterModelViewer({
       role="group"
       aria-label={`Vista 3D interactiva de ${name}`}
     >
-      <div className={s.label}>
-        <span className={s.liveDot} />
-        ESTUDIO 3D <span>/ {name}</span>
-      </div>
+      {!plain && (
+        <div className={s.label}>
+          <span className={s.liveDot} />
+          ESTUDIO 3D <span>/ {name}</span>
+        </div>
+      )}
       <ViewerBoundary key={`${url}-${attempt}`} onRetry={retry}>
         {supported === false ? (
           <div className={s.message} role="status">
@@ -258,9 +263,11 @@ export default function PlanterModelViewer({
           </>
         )}
       </ViewerBoundary>
-      <p className={s.hint}>
-        Arrastra para girar · Acerca con la rueda o dos dedos
-      </p>
+      {!plain && (
+        <p className={s.hint}>
+          Arrastra para girar · Acerca con la rueda o dos dedos
+        </p>
+      )}
     </div>
   );
 }
