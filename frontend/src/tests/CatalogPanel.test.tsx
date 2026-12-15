@@ -74,4 +74,26 @@ describe("panel de productos", () => {
     await waitFor(() => expect(fetchMock.mock.calls[1][0]).toBe("/api/products/p1"));
     expect(fetchMock.mock.calls[1][1].method).toBe("DELETE");
   });
+
+  it("la foto subida se puede eliminar y se borra al guardar", async () => {
+    const id = "3cc67eb1-e5b8-4fc8-9d4f-200000000001";
+    const withPhoto = product({ id, image_url: `/api/products/${id}/image?v=1` });
+    const fetchMock = mockFetch(
+      { body: { products: [withPhoto] } },
+      { body: { product: withPhoto } },
+      { body: { ok: true } },
+      { body: { products: [product({ id })] } },
+    );
+    render(<CatalogPanel admin />);
+    fireEvent.click(await screen.findByRole("button", { name: "Editar producto ↗" }));
+    fireEvent.click(screen.getByRole("button", { name: "Eliminar" }));
+    expect(screen.getByText("Sube tu foto en JPG, PNG o WebP.")).toBeTruthy();
+    expect(screen.getByText("Sube tu modelo en .glb.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(4));
+    const patch = JSON.parse(String(fetchMock.mock.calls[1][1].body));
+    expect(patch.image_url).toBe("");
+    expect(fetchMock.mock.calls[2][0]).toBe(`/api/products/${id}/image`);
+    expect(fetchMock.mock.calls[2][1].method).toBe("DELETE");
+  });
 });

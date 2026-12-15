@@ -30,20 +30,6 @@ export function CatalogPanel({ admin = false }: { admin?: boolean }) {
   const [confirming, setConfirming] = useState("");
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
-  const [toggling, setToggling] = useState("");
-  /** Activa o desactiva la publicación de la maceta en la tienda. */
-  async function togglePublished(product: Product) {
-    setToggling(product.id);
-    setDeleteError("");
-    try {
-      await api(`products/${product.id}`, "PATCH", { ...product, active: !product.active });
-      refresh();
-    } catch (error) {
-      setDeleteError(errorMessage(error));
-    } finally {
-      setToggling("");
-    }
-  }
   async function remove(product: Product) {
     setDeleting(true);
     setDeleteError("");
@@ -161,25 +147,12 @@ export function CatalogPanel({ admin = false }: { admin?: boolean }) {
                     Editar producto ↗
                   </button>
                 ) : null}
-                {admin ? (
-                  <button
-                    type="button"
-                    className="p-link"
-                    disabled={toggling === p.id}
-                    onClick={() => void togglePublished(p)}
-                  >
-                    {toggling === p.id
-                      ? "Guardando…"
-                      : p.active
-                        ? "Ocultar de la tienda"
-                        : "Publicar en la tienda"}
-                  </button>
-                ) : planterCollection.some((item) => item.id === p.id) || p.image_url ? (
+                {!admin && (planterCollection.some((item) => item.id === p.id) || p.image_url) && (
                   <Link className="p-link" to={`/?producto=${p.id}&vista=producto#coleccion`}>
                     Ver maceta y comprar ↗
                   </Link>
-                ) : null}
-                {p.model_url && (
+                )}
+                {!admin && p.model_url && (
                   <Link className="p-link" to={`/?producto=${p.id}&vista=3d#coleccion`}>
                     Ver en 3D
                   </Link>

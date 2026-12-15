@@ -394,3 +394,29 @@
   background: #111110;
 }
 /* dark-theme:end */
+/* Cambiar / Eliminar la foto o el modelo */
+.mediaActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.form .removeFile {
+  padding: 8px 14px;
+  border: 1px solid #d9b8ae;
+  border-radius: 4px;
+  background: transparent;
+  color: #9f4734;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.form .removeFile:hover {
+  background: #f6e9e4;
+}
+:global(html[data-theme="dark"]) .form .removeFile {
+  border-color: #7a3d30;
+  color: #e48f7a;
+}
+:global(html[data-theme="dark"]) .form .removeFile:hover {
+  background: #2a1814;
+}

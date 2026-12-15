@@ -32,9 +32,9 @@ import s from "./ProductForm.module.css";
 // El visor 3D se carga solo cuando hace falta, para no hacer pesada la página.
 const PlanterModelViewer = lazy(() => import("./PlanterModelViewer"));
 
+
 const mb = (bytes: number) =>
   `${(bytes / 1_000_000).toLocaleString("es-EC", { maximumFractionDigits: 1 })} MB`;
-const thousands = (n: number) => n.toLocaleString("es-EC");
 
 /** Las fotos grandes del celular se reducen en el navegador antes de subirlas. */
 async function shrinkPhoto(file: File) {
@@ -133,8 +133,9 @@ export function ProductForm({
     (OptimizedModel & { url: string; name: string }) | null
   >(null);
   const [modelStep, setModelStep] = useState("");
+  // Foto o modelo guardados que el administrador quitó con «Eliminar».
+  const [removed, setRemoved] = useState({ image: false, model: false });
   const [modelError, setModelError] = useState("");
-  const [previewColor, setPreviewColor] = useState("Negro carbón");
   const [saving, setSaving] = useState("");
   const [notice, setNotice] = useState("");
 
@@ -151,10 +152,25 @@ export function ProductForm({
     [model],
   );
 
-  const currentModel = model?.url || productModelUrl(product);
-  const currentPhoto = photo?.url || product.image_url;
-  const shownColor = colors.includes(previewColor)
-    ? previewColor
+  const savedModel = removed.model ? "" : productModelUrl(product);
+  const savedPhoto = removed.image ? "" : product.image_url;
+  const currentModel = model?.url || savedModel;
+  const currentPhoto = photo?.url || savedPhoto;
+  // Se puede eliminar un archivo recién elegido o uno subido desde el panel (no los de las 6 macetas base).
+  const uploaded = (url: string) => url.startsWith("/api/products/");
+  const canRemovePhoto = Boolean(photo) || uploaded(savedPhoto);
+  const canRemoveModel = Boolean(model) || uploaded(savedModel);
+  function removePhoto() {
+    setPhoto(null);
+    if (uploaded(product.image_url)) setRemoved((r) => ({ ...r, image: true }));
+  }
+  function removeModel() {
+    setModel(null);
+    setModelError("");
+    if (uploaded(product.model_url)) setRemoved((r) => ({ ...r, model: true }));
+  }
+  const shownColor = colors.includes("Negro carbón")
+    ? "Negro carbón"
     : colors[0] || "Negro carbón";
   const suggested = classifySize(measures.length_cm, measures.width_cm);
 
@@ -188,10 +204,10 @@ export function ProductForm({
     if (!file) return;
     setModelError("");
     setModel(null);
-    setModelStep("Preparando…");
+    setModelStep("Cargando el modelo…");
     try {
       const { optimizeModel } = await import("../services/optimize-model");
-      const result = await optimizeModel(file, setModelStep);
+      const result = await optimizeModel(file);
       setModel({
         ...result,
         name: file.name,
@@ -255,6 +271,8 @@ export function ProductForm({
         .map((c) => c.name)
         .filter((name) => colors.includes(name)),
       sizes: [size || "Medidas por confirmar"],
+      image_url: removed.image ? "" : product.image_url,
+      model_url: removed.model ? "" : product.model_url,
       active: isNew ? true : product.active,
       featured: product.featured,
       ...measures,
@@ -266,6 +284,8 @@ export function ProductForm({
         product.id ? "PATCH" : "POST",
         input,
       );
+      if (removed.image && !photo) await api(`products/${saved.id}/image`, "DELETE");
+      if (removed.model && !model) await api(`products/${saved.id}/model`, "DELETE");
       if (photo) {
         setSaving("Subiendo la foto…");
         await upload(saved.id, "image", photo.file);
@@ -470,23 +490,30 @@ export function ProductForm({
             <b>4</b> Foto y modelo 3D
           </legend>
           <p className={s.help}>
-            Sube la foto tal como quieres mostrarla; no se pinta. Sube el modelo
-            3D en color <strong>Negro carbón</strong>: el sistema crea los demás
-            colores sobre ese único archivo. Desde Tripo descarga el modelo en
-            formato <strong>GLB</strong>.
+            Sube la foto y el modelo 3D en color <strong>Negro carbón</strong>.
           </p>
           <div className={s.media}>
             <div className={s.mediaBox}>
               <div className={s.mediaHead}>
                 <strong>Foto del producto</strong>
-                <label className={s.file}>
-                  {currentPhoto ? "Cambiar foto" : "Elegir foto"}
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    onChange={(e) => choosePhoto(e.target.files?.[0])}
-                  />
-                </label>
+                <span className={s.mediaActions}>
+                  <label className={s.file}>
+                    {currentPhoto ? "Cambiar foto" : "Elegir foto"}
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={(e) => {
+                        void choosePhoto(e.target.files?.[0]);
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                  {canRemovePhoto && (
+                    <button type="button" className={s.removeFile} onClick={removePhoto}>
+                      Eliminar
+                    </button>
+                  )}
+                </span>
               </div>
               <div className={s.stage}>
                 {currentPhoto ? (
@@ -497,24 +524,33 @@ export function ProductForm({
                   />
                 ) : (
                   <div className={s.mediaEmpty}>
-                    JPG, PNG o WebP. Se optimiza al guardar.
+                    Sube tu foto en JPG, PNG o WebP.
                   </div>
                 )}
               </div>
-              {photo && <small>Foto nueva lista para guardar.</small>}
             </div>
             <div className={s.mediaBox}>
               <div className={s.mediaHead}>
                 <strong>Modelo 3D (.glb)</strong>
-                <label className={s.file}>
-                  {currentModel ? "Cambiar modelo" : "Elegir modelo"}
-                  <input
-                    type="file"
-                    accept=".glb,model/gltf-binary"
-                    disabled={Boolean(modelStep)}
-                    onChange={(e) => chooseModel(e.target.files?.[0])}
-                  />
-                </label>
+                <span className={s.mediaActions}>
+                  <label className={s.file}>
+                    {currentModel ? "Cambiar modelo" : "Elegir modelo"}
+                    <input
+                      type="file"
+                      accept=".glb,model/gltf-binary"
+                      disabled={Boolean(modelStep)}
+                      onChange={(e) => {
+                        void chooseModel(e.target.files?.[0]);
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                  {canRemoveModel && !modelStep && (
+                    <button type="button" className={s.removeFile} onClick={removeModel}>
+                      Eliminar
+                    </button>
+                  )}
+                </span>
               </div>
               <div className={s.stage}>
                 {modelStep ? (
@@ -539,18 +575,11 @@ export function ProductForm({
                   </Suspense>
                 ) : (
                   <div className={s.mediaEmpty}>
-                    Se comprime automáticamente antes de subirlo.
+                    Sube tu modelo en .glb.
                   </div>
                 )}
               </div>
-              {model && (
-                <small className={s.ok}>
-                  {model.name}: {mb(model.originalBytes)} →{" "}
-                  {mb(model.optimizedBytes)} ·{" "}
-                  {thousands(model.originalTriangles)} →{" "}
-                  {thousands(model.optimizedTriangles)} triángulos
-                </small>
-              )}
+              {model && <small className={s.ok}>{mb(model.optimizedBytes)}</small>}
               {modelError && (
                 <small className={s.error} role="alert">
                   {modelError}
@@ -558,13 +587,8 @@ export function ProductForm({
               )}
             </div>
           </div>
-          {currentModel && (
-            <div className={s.colorsBlock}>
-              <h4>Colores disponibles</h4>
-              <p className={s.help}>
-                Marca los colores en los que se fabrica. Solo el modelo 3D
-                cambia de color; la foto no se pinta.
-              </p>
+          <div className={s.colorsBlock}>
+              <h4>Marca los colores disponibles para este producto.</h4>
               <div className={s.swatches} role="group" aria-label="Colores">
                 {planterColors.map((c) => {
                   const on = colors.includes(c.name);
@@ -590,35 +614,9 @@ export function ProductForm({
                 })}
               </div>
             </div>
-          )}
-          {currentModel && colors.length > 0 && (
-            <div
-              className={s.previewColors}
-              role="group"
-              aria-label="Ver color"
-            >
-              <span>Ver en:</span>
-              {colors.map((name) => (
-                <button
-                  type="button"
-                  key={name}
-                  aria-pressed={shownColor === name}
-                  onClick={() => setPreviewColor(name)}
-                >
-                  <span
-                    style={{
-                      background: planterColors.find((c) => c.name === name)
-                        ?.hex,
-                    }}
-                  />
-                  {name}
-                </button>
-              ))}
-            </div>
-          )}
         </fieldset>
 
-{notice && <Notice error>{notice}</Notice>}
+        {notice && <Notice error>{notice}</Notice>}
         <div className={s.footer}>
           <button
             type="button"
