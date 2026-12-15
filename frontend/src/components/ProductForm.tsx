@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useState, type FormEvent } from "react";
-import { api, errorMessage } from "../services/api";
+import { api, errorMessage, request } from "../services/api";
 import { Notice } from "./Shared";
 import {
   classifySize,
@@ -62,12 +62,11 @@ async function shrinkPhoto(file: File) {
 }
 
 async function upload(id: string, kind: "model" | "image", file: Blob) {
-  const response = await fetch(`/api/products/${id}/${kind}`, {
+  const { response, data } = await request<{ error?: string }>(`/api/products/${id}/${kind}`, {
     method: "PUT",
     headers: { "Content-Type": file.type || "application/octet-stream" },
     body: file,
   });
-  const data = await response.json().catch(() => ({}));
   if (!response.ok)
     throw new Error(
       data.error ||

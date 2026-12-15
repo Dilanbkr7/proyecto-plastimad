@@ -71,12 +71,11 @@ describe("asistente de la tienda", () => {
     expect(data.content).toContain("Hexagonal: 60 × 60 × 70 cm");
   });
 
-  it("si nombra una maceta, responde solo sobre esa", async () => {
-    const data = await (await ask("¿Qué colores tiene la hexagonal?")).json();
-    expect(data.content).toBe("Hexagonal: Negro carbón, Tomate y Celeste.");
-    const price = await (await ask("precio de la conica")).json();
+  it("si nombra una maceta, igual responde con todas y esa va primero", async () => {
+    const price = await (await ask("precio de la hexagonal")).json();
+    expect(price.content).toContain("Hexagonal: $22,00");
     expect(price.content).toContain("Cónica: $35,00");
-    expect(price.content).not.toContain("Hexagonal");
+    expect(price.content.indexOf("Hexagonal")).toBeLessThan(price.content.indexOf("Cónica"));
   });
 
   it("una maceta nueva en la base de datos entra sola en las respuestas", async () => {
@@ -88,6 +87,8 @@ describe("asistente de la tienda", () => {
     const one = await (await ask("Háblame de la rectangular")).json();
     expect(one.content).toContain("Rectangular: Maceta de madera plástica reciclada.");
     expect(one.content).toContain("Precio: $40,00");
+    expect(one.content).toContain("Cónica: Maceta de madera plástica reciclada.");
+    expect(one.content.startsWith("Rectangular")).toBe(true);
   });
 
   it("si todas comparten colores lo dice una sola vez", async () => {

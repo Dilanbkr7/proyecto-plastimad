@@ -1,3 +1,4 @@
+import { request as apiRequest } from "./api";
 import type {
   CatalogSelection,
   ColorPreference,
@@ -69,8 +70,11 @@ export async function generatePersonalization(
   body.set("consent", String(request.consent));
   const signal = AbortSignal.any([AbortSignal.timeout(12 * 60 * 1000), ...(options.signal ? [options.signal] : [])]);
   async function call(url: string, init?: RequestInit): Promise<PersonalizationResponse> {
-    const response = await fetch(`/api/${url}`, { ...init, signal, cache: "no-store", credentials: "same-origin" });
-    const data = await response.json();
+    const { response, data } = await apiRequest<PersonalizationResponse & { error?: string }>(`/api/${url}`, {
+      ...init,
+      signal,
+      cache: "no-store",
+    });
     if (!response.ok) throw new Error(data.error || "No se pudo completar la propuesta.");
     return data;
   }

@@ -100,12 +100,13 @@ function sheet(p: Product) {
 
 /**
  * Respuestas con los datos de la base de datos: nunca inventa precios ni
- * condiciones. Si la pregunta nombra macetas responde sobre ellas; si no,
- * sobre todas las macetas publicadas (también las que se agreguen después).
+ * condiciones. Responde siempre sobre todas las macetas publicadas (también
+ * las que se agreguen después); si la pregunta nombra una, esa va primero.
  */
 export function answerFromCatalog(topics: Topic[], named: Product[], all: Product[]) {
   if (!all.length) return "Todavía no hay macetas publicadas. Vuelve pronto o escríbenos desde Solicitar asesoría.";
-  const products = named.length ? named : all;
+  // Siempre responde con todas las macetas publicadas; las que nombra la pregunta van primero.
+  const products = [...named, ...all.filter((p) => !named.includes(p))];
   const lines = (fn: (p: Product) => string) => products.map(fn).join("\n");
   const answers: Record<Topic, () => string> = {
     catalog: () =>
@@ -127,7 +128,7 @@ export function answerFromCatalog(topics: Topic[], named: Product[], all: Produc
       "En la sección «Te escuchamos» puedes registrar una queja o sugerencia. Accede a tu cuenta para enviarla y consultar la respuesta del equipo.",
     unknown: () =>
       named.length
-        ? named.map(sheet).join("\n\n")
+        ? products.map(sheet).join("\n\n")
         : `${OUT_OF_SCOPE}\n\nYo puedo ayudarte con precios, medidas, colores y características de nuestras macetas: ${list(all.map((p) => p.name))}. Pregúntame, por ejemplo, «¿cuánto cuesta la ${all[0].name}?».`,
   };
   // Si pide el catálogo junto con otro tema (por ejemplo «precios de todas»), basta con el otro tema.
