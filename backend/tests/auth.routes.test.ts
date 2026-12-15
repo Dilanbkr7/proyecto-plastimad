@@ -164,7 +164,7 @@ describe("API de cuentas", () => {
     expect((await missing.json()).error).toBe("No hay una cuenta registrada con ese correo.");
   });
 
-  it("restablece la contraseña con un token válido y 12 caracteres", async () => {
+  it("restablece la contraseña con un token válido y 8 caracteres o más", async () => {
     const bad = await post("/auth/reset", { token: "123", password: "corta" });
     expect(bad.status).toBe(400);
     const ok = await post("/auth/reset", { token: TOKEN, password: "nuevaclave1234" });

@@ -75,10 +75,10 @@ describe("formulario de acceso", () => {
     expect(input.type).toBe("password");
   });
 
-  it("exige 12 caracteres en la contraseña al registrarse", () => {
+  it("exige 8 caracteres en la contraseña al registrarse", () => {
     renderAt("/registro", routes);
-    expect(screen.getByLabelText(/^Contraseña/).getAttribute("minLength")).toBe("12");
-    expect(screen.getByText("Usa al menos 12 caracteres.")).toBeTruthy();
+    expect(screen.getByLabelText(/^Contraseña/).getAttribute("minLength")).toBe("8");
+    expect(screen.getByText("Usa al menos 8 caracteres.")).toBeTruthy();
   });
 });
 

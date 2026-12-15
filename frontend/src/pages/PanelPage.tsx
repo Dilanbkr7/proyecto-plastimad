@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Navigate, useSearchParams } from "react-router-dom";
 import { Dashboard } from "../components/Dashboard";
 import { Loading } from "../components/Shared";
-import { api } from "../services/api";
+import { api, SESSION_ENDED } from "../services/api";
 import type { User } from "../types/user";
 
 /**
@@ -22,6 +22,32 @@ export function PanelPage({ area }: { area: "panel" | "admin" }) {
       active = false;
     };
   }, [area]);
+  // Si la sesión se cierra (en otra pestaña, por vencimiento o porque se desactivó la cuenta),
+  // el panel se cierra y pide iniciar sesión de nuevo.
+  const [ended, setEnded] = useState(false);
+  useEffect(() => {
+    if (!user) return;
+    const end = () => setEnded(true);
+    const check = () => {
+      if (document.hidden) return;
+      api<{ user: User | null }>("auth/session")
+        .then((result) => {
+          if (!result.user || !result.user.active) end();
+        })
+        .catch(() => undefined);
+    };
+    window.addEventListener(SESSION_ENDED, end);
+    window.addEventListener("focus", check);
+    document.addEventListener("visibilitychange", check);
+    const timer = setInterval(check, 20000);
+    return () => {
+      window.removeEventListener(SESSION_ENDED, end);
+      window.removeEventListener("focus", check);
+      document.removeEventListener("visibilitychange", check);
+      clearInterval(timer);
+    };
+  }, [user]);
+  if (ended) return <Navigate to="/acceso?sesion=finalizada" replace />;
   if (user === undefined)
     return (
       <div className="p-shell">

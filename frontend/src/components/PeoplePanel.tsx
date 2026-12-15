@@ -173,12 +173,8 @@ export function UsersPanel() {
                 <tr key={u.id}>
                   <td>
                     <strong>{u.name}</strong>
-                    <small>{u.company || "Sin empresa"}</small>
                   </td>
-                  <td>
-                    {u.email}
-                    <small>{u.phone}</small>
-                  </td>
+                  <td>{u.email}</td>
                   <td>
                     {u.role === "administrator" ? "Administrador" : "Cliente"}
                   </td>
@@ -278,26 +274,6 @@ export function ProfilePanel({
               formulario.
             </small>
           </label>
-          <label>
-            Teléfono
-            <input
-              name="phone"
-              type="tel"
-              inputMode="numeric"
-              pattern="\d{10}"
-              title="10 dígitos, solo números"
-              placeholder="0991234567"
-              defaultValue={user.phone}
-              maxLength={10}
-              onInput={(e) => {
-                e.currentTarget.value = e.currentTarget.value.replace(/\D/g, "");
-              }}
-            />
-          </label>
-          <label>
-            Empresa
-            <input name="company" defaultValue={user.company} maxLength={120} />
-          </label>
           <button className="p-button" disabled={pending}>
             Guardar perfil
           </button>
@@ -322,11 +298,11 @@ export function ProfilePanel({
             <PasswordInput
               name="password"
               autoComplete="new-password"
-              minLength={12}
+              minLength={8}
               maxLength={128}
               required
             />
-            <small>Al menos 12 caracteres.</small>
+            <small>Al menos 8 caracteres.</small>
           </label>
           <button className="p-button p-secondary" disabled={pending}>
             Actualizar contraseña

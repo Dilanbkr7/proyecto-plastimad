@@ -73,13 +73,14 @@ describe("Quejas y sugerencias en el panel", () => {
     panel(true);
     fireEvent.click(await screen.findByRole("button", { name: "Responder y gestionar ↗" }));
     fireEvent.change(screen.getByLabelText("Respuesta"), { target: { value: "Gracias, lo revisamos." } });
-    fireEvent.change(screen.getByLabelText("Estado"), { target: { value: "reviewing" } });
+    fireEvent.change(screen.getByLabelText("Estado"), { target: { value: "resolved" } });
+    expect([...(screen.getByLabelText("Estado") as HTMLSelectElement).options].map((o) => o.text)).toEqual(["Abierta", "Resuelta"]);
     fireEvent.click(screen.getByRole("button", { name: "Guardar respuesta" }));
     await waitFor(() =>
       expect(sent[0]).toMatchObject({
         url: `/api/feedback/${ID}`,
         method: "PATCH",
-        body: { response: "Gracias, lo revisamos.", status: "reviewing" },
+        body: { response: "Gracias, lo revisamos.", status: "resolved" },
       }),
     );
     expect(screen.getByText(`QUEJA · ${customer.name}`)).toBeTruthy();

@@ -96,7 +96,7 @@ export function FeedbackPanel({ admin }: { admin: boolean }) {
                 {
                   {
                     open: "Abierta",
-                    reviewing: "En revisión",
+                    reviewing: "Abierta",
                     resolved: "Resuelta",
                   }[f.status]
                 }
@@ -130,9 +130,8 @@ export function FeedbackPanel({ admin }: { admin: boolean }) {
                   </label>
                   <label>
                     Estado
-                    <select name="status" defaultValue={f.status}>
+                    <select name="status" defaultValue="open">
                       <option value="open">Abierta</option>
-                      <option value="reviewing">En revisión</option>
                       <option value="resolved">Resuelta</option>
                     </select>
                   </label>

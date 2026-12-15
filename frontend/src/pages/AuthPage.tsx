@@ -21,6 +21,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
       mode={mode}
       token={params.get("token") ?? ""}
       next={params.get("next") ?? ""}
+      expired={params.get("sesion") === "finalizada"}
     />
   );
 }

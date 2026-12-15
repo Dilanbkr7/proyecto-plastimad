@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 export const OFFLINE_MESSAGE =
   "No pudimos conectar con PLASTIMAD. Revisa tu conexión a internet e inténtalo de nuevo en unos segundos.";
+/** Evento que avisa a la página que la sesión terminó (cerrada, vencida o cuenta desactivada). */
+export const SESSION_ENDED = "plastimad:session-ended";
 export const WAKING_MESSAGE =
   "El servidor se está iniciando. Espera unos segundos e inténtalo de nuevo.";
 
@@ -21,6 +23,8 @@ export async function request<T = Record<string, unknown>>(
       throw error;
     throw new Error(OFFLINE_MESSAGE);
   }
+  // 401 fuera del inicio de sesión = la sesión ya no existe: la página lleva a /acceso.
+  if (response.status === 401 && !path.startsWith("/api/auth/")) window.dispatchEvent(new Event(SESSION_ENDED));
   let data: T;
   try {
     data = (await response.json()) as T;

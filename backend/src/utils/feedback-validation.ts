@@ -4,7 +4,8 @@ import { FEEDBACK_MESSAGE_MAX, FEEDBACK_SUBJECT_MAX } from "./product-rules.js";
 import { ValidationError } from "./validation.js";
 
 const KINDS: FeedbackKind[] = ["complaint", "suggestion"];
-const STATUSES: FeedbackStatus[] = ["open", "reviewing", "resolved"];
+/** Estados de atención: abierta o resuelta. */
+const STATUSES: FeedbackStatus[] = ["open", "resolved"];
 /** Largo máximo de la respuesta del equipo. */
 export const FEEDBACK_RESPONSE_MAX = 3000;
 

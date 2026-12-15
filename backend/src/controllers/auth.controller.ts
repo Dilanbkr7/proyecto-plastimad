@@ -79,10 +79,15 @@ export const AuthController = {
     res.json({ message: "Contraseña actualizada. Inicia sesión de nuevo." });
   },
 
-  /** POST /api/auth/profile: nombre, teléfono y empresa. */
+  /** POST /api/auth/profile: el nombre (teléfono y empresa se conservan si no se envían). */
   async profile(req: Request, res: Response) {
     const input = parseProfile(req.body);
-    const user = await AuthService.updateProfile(req.user!.id, input);
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    const user = await AuthService.updateProfile(req.user!.id, {
+      name: input.name,
+      phone: "phone" in body ? input.phone : (req.user!.phone ?? ""),
+      company: "company" in body ? input.company : (req.user!.company ?? ""),
+    });
     res.json({ user });
   },
 

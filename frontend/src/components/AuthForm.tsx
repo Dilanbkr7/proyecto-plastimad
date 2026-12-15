@@ -14,13 +14,17 @@ export function AuthForm({
   mode,
   token = "",
   next = "",
+  expired = false,
 }: {
   mode: AuthMode;
   token?: string;
   next?: string;
+  expired?: boolean;
 }) {
   const navigate = useNavigate();
-  const [error, setError] = useState("");
+  const [error, setError] = useState(
+    expired ? "Tu sesión terminó. Inicia sesión de nuevo para continuar." : "",
+  );
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
   const titles = {
@@ -122,11 +126,11 @@ export function AuthForm({
               <PasswordInput
                 name="password"
                 autoComplete={mode === "login" ? "current-password" : "new-password"}
-                minLength={mode === "login" ? 1 : 12}
+                minLength={mode === "login" ? 1 : 8}
                 maxLength={128}
                 required
               />
-              {mode !== "login" && <small>Usa al menos 12 caracteres.</small>}
+              {mode !== "login" && <small>Usa al menos 8 caracteres.</small>}
             </label>
             )}
             {mode === "login" && (

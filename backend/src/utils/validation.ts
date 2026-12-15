@@ -82,11 +82,14 @@ function email(body: Body, issues: string[]) {
   return value;
 }
 
-/** Contraseña nueva: 12 a 128 caracteres (sin recortar espacios). */
+/** Largo mínimo de una contraseña nueva. */
+export const PASSWORD_MIN = 8;
+
+/** Contraseña nueva: 8 a 128 caracteres (sin recortar espacios). */
 function newPassword(body: Body, field: string, issues: string[]) {
   const value = body[field];
-  if (typeof value !== "string" || value.length < 12)
-    issues.push(`${field}: La contraseña debe tener al menos 12 caracteres.`);
+  if (typeof value !== "string" || value.length < PASSWORD_MIN)
+    issues.push(`${field}: La contraseña debe tener al menos ${PASSWORD_MIN} caracteres.`);
   else if (value.length > 128)
     issues.push(`${field}: debe tener como máximo 128 caracteres`);
   return typeof value === "string" ? value : "";

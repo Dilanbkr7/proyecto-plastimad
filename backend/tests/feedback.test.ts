@@ -83,9 +83,10 @@ describe("API de quejas y sugerencias", () => {
   it("guarda la respuesta; una resuelta ya no cambia", async () => {
     vi.mocked(AuthService.currentUser).mockResolvedValue(admin);
     vi.mocked(FeedbackModel.respond).mockResolvedValue(true);
-    vi.mocked(FeedbackModel.findById).mockResolvedValue({ id: ID, status: "reviewing" } as never);
-    expect((await send("PATCH", { status: "reviewing", response: "Lo revisamos." }, `${base}/${ID}`)).status).toBe(200);
-    expect(FeedbackModel.respond).toHaveBeenCalledWith(ID, "reviewing", "Lo revisamos.");
+    vi.mocked(FeedbackModel.findById).mockResolvedValue({ id: ID, status: "open" } as never);
+    expect((await send("PATCH", { status: "resolved", response: "Lo revisamos." }, `${base}/${ID}`)).status).toBe(200);
+    expect(FeedbackModel.respond).toHaveBeenCalledWith(ID, "resolved", "Lo revisamos.");
+    expect((await send("PATCH", { status: "reviewing", response: "Lo revisamos." }, `${base}/${ID}`)).status).toBe(400);
     vi.mocked(FeedbackModel.respond).mockResolvedValue(false);
     const closed = await send("PATCH", { status: "open", response: "Otra vez" }, `${base}/${ID}`);
     expect(closed.status).toBe(409);

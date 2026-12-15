@@ -14,10 +14,15 @@ describe("validación de cuentas", () => {
     ).toEqual({ name: "Ana", email: "ana@correo.com", password: "clavesegura123" });
   });
 
-  it("exige una contraseña de al menos 12 caracteres", () => {
+  it("exige una contraseña de al menos 8 caracteres", () => {
     expect(() =>
       parseRegistration({ name: "Ana", email: "ana@correo.com", password: "corta" }),
-    ).toThrow(/al menos 12 caracteres/);
+    ).toThrow(/al menos 8 caracteres/);
+  });
+
+  it("acepta una contraseña de 8 caracteres", () => {
+    expect(parseRegistration({ name: "Ana", email: "ana@correo.com", password: "clave123" }).password).toBe("clave123");
+    expect(() => parseRegistration({ name: "Ana", email: "ana@correo.com", password: "clave12" })).toThrow(/al menos 8/);
   });
 
   it("rechaza correos no válidos y nombres demasiado cortos", () => {
