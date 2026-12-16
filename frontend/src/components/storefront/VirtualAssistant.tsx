@@ -13,7 +13,6 @@ export function VirtualAssistant() {
   const [input, setInput] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
   async function send(value: string) {
     if (pending || !value.trim()) return;
     setPending(true);
@@ -26,7 +25,6 @@ export function VirtualAssistant() {
         ...old,
         { role: "assistant", text: result.content, mode: result.mode },
       ]);
-      setNotice(result.notice);
     } catch (e) {
       setError(errorMessage(e));
       setInput(value);
@@ -137,7 +135,6 @@ export function VirtualAssistant() {
               {error}
             </p>
           )}
-          {notice && <p className={s.note}>{notice}</p>}
           <form onSubmit={submit} className={s.chatForm}>
             <input
               autoComplete="off"
@@ -155,17 +152,6 @@ export function VirtualAssistant() {
               <Icon />
             </button>
           </form>
-          <p className={s.note}>
-            Las respuestas consultan la ficha publicada. No incluyas datos personales. Esta conversación se
-            conserva solo mientras permanezcas en esta página.
-          </p>
-          <a
-            href="#asesoria"
-            className={s.textLink}
-            onClick={() => dialog.current?.close()}
-          >
-            Prefiero atención comercial ↗
-          </a>
         </div>
       </dialog>
     </>
