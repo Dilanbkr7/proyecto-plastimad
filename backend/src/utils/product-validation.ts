@@ -1,11 +1,10 @@
 import type { MediaKind, ProductInput } from "../types/product.js";
 import { HttpError } from "./http-error.js";
 import {
-  CATEGORY_MAX,
+  PRODUCT_CATEGORY,
   MEASURE_MAX_CM,
   PLANTER_COLOR_NAMES,
   PRICE_MAX_CENTS,
-  categoryProblem,
   descriptionProblem,
   nameProblem,
   tidy,
@@ -43,14 +42,13 @@ export function parseProduct(input: unknown, isNew = false): ProductInput {
   const text = (value: unknown) => (typeof value === "string" ? value : "");
   const problem =
     nameProblem(text(body.name), isNew) ||
-    descriptionProblem(text(body.description), isNew) ||
-    categoryProblem(text(body.category));
+    descriptionProblem(text(body.description), isNew);
   if (problem) throw new HttpError(400, problem);
   const issues: string[] = [];
   const name = tidy(String(body.name));
   const description = tidy(String(body.description));
-  const category = tidy(String(body.category));
-  if (category.length < 2 || category.length > CATEGORY_MAX) issues.push("category: longitud no válida");
+  // Solo existe la categoría Macetas: se guarda siempre esa, sin importar lo que llegue.
+  const category = PRODUCT_CATEGORY;
   const price = body.price_cents;
   if (typeof price !== "number" || !Number.isInteger(price) || price < 1)
     issues.push("price_cents: debe ser un número entero mayor que 0");

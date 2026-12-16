@@ -7,7 +7,8 @@ export const NAME_MAX = 60;
 export const NAME_MIN = 3;
 export const DESCRIPTION_MIN = 20;
 export const DESCRIPTION_MAX = 800;
-export const CATEGORY_MAX = 20;
+/** PLASTIMAD solo vende macetas: es la única categoría del catálogo. */
+export const PRODUCT_CATEGORY = "Macetas";
 /** Límites para crear una maceta nueva (las 6 macetas base conservan sus textos). */
 export const NEW_NAME_MIN = 10;
 export const NEW_NAME_MAX = 30;
@@ -79,16 +80,6 @@ export function descriptionProblem(raw: string, isNew = false): string | null {
     return "La descripción repite una misma letra demasiadas veces.";
   if (text.split(" ").some((word) => word.length > 40))
     return "Alguna palabra de la descripción es demasiado larga. Sepárala con espacios.";
-  return null;
-}
-
-export function categoryProblem(raw: string): string | null {
-  const category = tidy(raw);
-  if (category.length < 2) return "La categoría debe tener al menos 2 letras.";
-  if (category.length > CATEGORY_MAX)
-    return `La categoría es muy larga: máximo ${CATEGORY_MAX} caracteres.`;
-  if (!allowedName.test(category) || stretched.test(category))
-    return "La categoría solo puede llevar letras, números y espacios.";
   return null;
 }
 

@@ -82,6 +82,13 @@ describe("API de productos", () => {
     expect(vi.mocked(ProductService.save).mock.calls[0][1].name).toBe("Cuadrada alta");
   });
 
+  it("la única categoría es Macetas, aunque llegue otra", async () => {
+    vi.mocked(ProductService.save).mockResolvedValue({ id: PRODUCT_ID } as never);
+    const response = await send("POST", "/products", { ...body, category: "Herramientas" });
+    expect(response.status).toBe(200);
+    expect(vi.mocked(ProductService.save).mock.calls[0][1].category).toBe("Macetas");
+  });
+
   it("responde con el problema exacto del nombre", async () => {
     const response = await send("POST", "/products", { ...body, name: "ab" });
     expect(response.status).toBe(400);

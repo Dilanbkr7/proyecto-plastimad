@@ -25,7 +25,6 @@ export function CatalogPanel({ admin = false }: { admin?: boolean }) {
     products: Product[];
   }>(admin ? "products?all=true" : "products");
   const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("");
   const [edit, setEdit] = useState<Product | null>(null);
   const [confirming, setConfirming] = useState("");
   const [deleting, setDeleting] = useState(false);
@@ -46,7 +45,6 @@ export function CatalogPanel({ admin = false }: { admin?: boolean }) {
   const products =
     data?.products.filter(
       (p) =>
-        (!category || p.category === category) &&
         `${p.name} ${p.description}`
           .toLowerCase()
           .includes(search.toLowerCase()),
@@ -60,16 +58,6 @@ export function CatalogPanel({ admin = false }: { admin?: boolean }) {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <select
-          aria-label="Categoría"
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-        >
-          <option value="">Todas las categorías</option>
-          {[...new Set(data?.products.map((p) => p.category))].map((c) => (
-            <option key={c}>{c}</option>
-          ))}
-        </select>
         {admin && (
           <button
             className="p-button"
@@ -89,7 +77,6 @@ export function CatalogPanel({ admin = false }: { admin?: boolean }) {
         <ProductForm
           key={edit.id || "new"}
           product={edit}
-          categories={[...new Set(data?.products.map((p) => p.category))]}
           existing={data?.products ?? []}
           onClose={() => setEdit(null)}
           onSaved={() => {

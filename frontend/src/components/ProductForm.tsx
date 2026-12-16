@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState, type FormEvent } from "react";
+import { lazy, Suspense, useEffect, useState, type FormEvent } from "react";
 import { api, errorMessage, request } from "../services/api";
 import { Notice } from "./Shared";
 import {
@@ -9,7 +9,7 @@ import {
   sizePresets,
 } from "../services/catalog";
 import {
-  CATEGORY_MAX,
+  PRODUCT_CATEGORY,
   DESCRIPTION_MAX,
   DESCRIPTION_MIN,
   MEASURE_MAX_CM,
@@ -19,7 +19,6 @@ import {
   NEW_DESCRIPTION_MIN,
   NEW_NAME_MAX,
   NEW_NAME_MIN,
-  categoryProblem,
   descriptionProblem,
   duplicateOf,
   nameProblem,
@@ -78,13 +77,11 @@ async function upload(id: string, kind: "model" | "image", file: Blob) {
 
 export function ProductForm({
   product,
-  categories,
   existing,
   onClose,
   onSaved,
 }: {
   product: Product;
-  categories: string[];
   existing: { id: string; name: string }[];
   onClose: () => void;
   onSaved: () => void;
@@ -103,17 +100,6 @@ export function ProductForm({
         : null) || nameProblem(nameText, isNew)
     : null;
   const descriptionError = touched ? descriptionProblem(descriptionText, isNew) : null;
-  const categoryOptions = useMemo(
-    () => [...new Set(["Macetas", ...categories])],
-    [categories],
-  );
-  const [category, setCategory] = useState(
-    product.category && categoryOptions.includes(product.category)
-      ? product.category
-      : product.category
-        ? "__other"
-        : "Macetas",
-  );
   const [colors, setColors] = useState<string[]>(
     isNew
       ? ["Negro carbón"]
@@ -233,10 +219,7 @@ export function ProductForm({
       (duplicateOf(String(form0.get("name")), existing, product.id)
         ? "Ese nombre ya existe en el catálogo."
         : null) ||
-      descriptionProblem(String(form0.get("description")), isNew) ||
-      (category === "__other"
-        ? categoryProblem(String(form0.get("category_other")))
-        : null);
+      descriptionProblem(String(form0.get("description")), isNew);
     if (problem) {
       setNotice(problem);
       document
@@ -272,9 +255,7 @@ export function ProductForm({
       ...product,
       name: tidy(String(form.get("name"))),
       description: tidy(String(form.get("description"))),
-      category: tidy(
-        String(category === "__other" ? form.get("category_other") : category),
-      ),
+      category: PRODUCT_CATEGORY,
       price_cents: Math.round(Number(form.get("price")) * 100),
       unit: "unidad",
       colors: planterColors
@@ -385,32 +366,8 @@ export function ProductForm({
             </label>
             <label>
               Categoría
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-              >
-                {categoryOptions.map((c) => (
-                  <option key={c}>{c}</option>
-                ))}
-                <option value="__other">Otra categoría…</option>
-              </select>
+              <input value={PRODUCT_CATEGORY} readOnly aria-readonly="true" />
             </label>
-            {category === "__other" && (
-              <label>
-                Nombre de la nueva categoría
-                <input
-                  name="category_other"
-                  defaultValue={
-                    categoryOptions.includes(product.category)
-                      ? ""
-                      : product.category
-                  }
-                  required
-                  minLength={2}
-                  maxLength={CATEGORY_MAX}
-                />
-              </label>
-            )}
           </div>
         </fieldset>
 

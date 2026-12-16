@@ -57,6 +57,11 @@ describe("panel de productos", () => {
     ]);
     // Sin modelo 3D no se ofrecen colores: el producto queda en Negro carbón.
     expect(screen.queryByText("Colores disponibles")).toBeNull();
+    // La categoría es fija: solo Macetas, sin opción de crear otra.
+    const category = screen.getByLabelText("Categoría") as HTMLInputElement;
+    expect(category.value).toBe("Macetas");
+    expect(category.readOnly).toBe(true);
+    expect(screen.queryByText("Otra categoría…")).toBeNull();
     fireEvent.click(screen.getByRole("radio", { name: /Grande/ }));
     expect((screen.getByLabelText("Ancho (cm)") as HTMLInputElement).value).toBe("80");
   });
