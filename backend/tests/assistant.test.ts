@@ -71,6 +71,14 @@ describe("asistente de la tienda", () => {
     expect(data.content).toContain("Hexagonal: 60 × 60 × 70 cm");
   });
 
+  it("precio y entrega: IVA y transporte incluidos, pago contraentrega", async () => {
+    const price = await (await ask("¿Cuánto cuesta?")).json();
+    expect(price.content).toContain("IVA y transporte incluidos");
+    const delivery = await (await ask("¿Cómo es el envío y el pago?")).json();
+    expect(delivery.content).toContain("contraentrega");
+    expect(delivery.content).toContain("sin costos adicionales");
+  });
+
   it("si nombra una maceta, igual responde con todas y esa va primero", async () => {
     const price = await (await ask("precio de la hexagonal")).json();
     expect(price.content).toContain("Hexagonal: $22,00");

@@ -26,7 +26,7 @@ export const personalizationContext = "Personalización con IA";
 export type ReadyProposal = { image: Uint8Array; selection: { product_id: string; color: string }; reason: string };
 
 const closing =
-  "Forma de pago: contraentrega. El pago está pendiente y se realiza al recibir el pedido. La fecha de entrega se coordina contigo antes del despacho.\nEl equipo PLASTIMAD continuará la atención en esta conversación. Puedes escribirnos aquí para coordinar tu entrega.";
+  "Forma de pago: contraentrega. El pago está pendiente y se realiza al recibir el pedido.\nSi tienes alguna duda, puedes escribirnos en esta conversación.";
 
 /**
  * Bloquea al cliente mientras compra (dos reintentos a la vez no duplican el
@@ -103,7 +103,7 @@ export const CheckoutService = {
           product_id: product.id,
           title: `${personalized ? "Pedido personalizado" : "Pedido"}: ${product.name}`,
           description:
-            "Compra contraentrega. Precio con IVA y transporte incluidos. Coordinar la fecha de entrega en esta conversación antes del despacho.",
+            "Compra contraentrega. Precio con IVA y transporte incluidos.",
           quantity: input.quantity,
           color: input.color,
           unit_price_cents: product.price_cents,

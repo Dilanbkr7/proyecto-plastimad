@@ -555,8 +555,7 @@ function RequestDetail({
             </div>
             {isOrder && (
               <p className={s.hint}>
-                IVA y transporte incluidos. La entrega se coordina en esta
-                conversación.
+                IVA y transporte incluidos. Pago contraentrega.
               </p>
             )}
           </section>

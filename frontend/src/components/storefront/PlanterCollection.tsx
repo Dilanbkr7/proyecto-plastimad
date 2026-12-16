@@ -107,8 +107,8 @@ export function PlanterCollection() {
         ))}
       </div>
       <p className={s.note}>
-        Precio por unidad. Explora negro, tomate y celeste en la ficha. Las fotografías originales muestran el
-        acabado negro; medidas, existencias y entrega se confirman con el equipo.
+        Precio por unidad con IVA y transporte incluidos. Pago contraentrega. Explora negro, tomate y celeste en
+        la ficha; las fotografías muestran el acabado negro.
       </p>
       <PlanterProductDetail
         key={`${displayed?.id || "closed"}-${Boolean(!selected && returning)}`}

@@ -74,8 +74,8 @@ export function CartPage() {
             <p>Tu pedido #{receipt.id.slice(0, 8).toUpperCase()} se registró con todos los productos del carrito.</p>
             <strong>Total a pagar: {money(receipt.total_cents)}</strong>
             <p>
-              IVA y transporte incluidos. Pagas al recibir. Ya tienes un mensaje automático con el resumen y puedes
-              coordinar la entrega con PLASTIMAD.
+              IVA y transporte incluidos. Pagas al recibir. Ya tienes un mensaje automático con el resumen de tu
+              compra.
             </p>
             {retained && (
               <p>El carrito cambió durante la compra y lo conservamos. Revísalo antes de hacer otro pedido.</p>
@@ -169,7 +169,7 @@ export function CartPage() {
                 <Icon name="leaf" /> Precios con IVA y transporte incluidos.
               </p>
               <p>
-                Contraentrega · pagas al recibir. El equipo coordina contigo la fecha de entrega antes del despacho.
+                Contraentrega · pagas al recibir.
               </p>
               {catalog.loading && <p role="status">Consultando precios y colores actuales…</p>}
               {catalog.error && (

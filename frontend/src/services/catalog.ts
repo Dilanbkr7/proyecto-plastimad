@@ -39,7 +39,7 @@ export function dimensions(p: Product) {
     return p.height_cm
       ? `${p.width_cm} × ${p.length_cm} × ${p.height_cm} cm (ancho × profundidad × alto)`
       : `Base de ${p.width_cm} × ${p.length_cm} cm (ancho × profundidad) · altura por confirmar`;
-  return "Medidas por confirmar con el equipo comercial";
+  return "Medidas por confirmar";
 }
 
 /**

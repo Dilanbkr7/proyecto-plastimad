@@ -92,8 +92,8 @@ export function LandingServices(props: { product: Product }) {
             <em>una conversación.</em>
           </h2>
           <p>
-            Consulta las medidas, el precio y las opciones de entrega. Nuestro equipo te acompaña desde tu primera
-            solicitud.
+            Consulta las medidas, los colores y el precio de cada maceta. El precio ya incluye IVA y transporte, y
+            pagas contraentrega, al recibir tu pedido.
           </p>
           <a href="#coleccion" className={s.button}>
             Explorar macetas <Icon />
@@ -116,12 +116,12 @@ export function LandingServices(props: { product: Product }) {
         {[
           [
             "¿Cómo consulto el precio?",
-            "El precio publicado es referencial. Si aparece ‘Precio a consultar’, aún debe confirmarlo el equipo. El asistente y el formulario de asesoría te ayudan a continuar.",
+            "Cada maceta muestra su precio final por unidad, con IVA y transporte incluidos. No hay costos adicionales: pagas contraentrega, al recibir tu pedido.",
           ],
           [
             "¿Qué colores puedo elegir?",
             props.product.colors.join(", ") +
-              ". La selección visual no garantiza existencias; confírmalas al solicitar tu propuesta.",
+              ". Eliges el color al hacer tu pedido.",
           ],
           [
             "¿Puedo dar seguimiento a mi solicitud?",
@@ -129,7 +129,7 @@ export function LandingServices(props: { product: Product }) {
           ],
           [
             "¿La imagen permite conocer las medidas exactas?",
-            "No. La personalización será una propuesta visual a partir de tu foto y de productos reales. La generación de imágenes está pendiente de conexión; las dimensiones y condiciones se confirman con el equipo.",
+            "No. La personalización es una propuesta visual a partir de tu foto. Las medidas de cada maceta están en su ficha.",
           ],
         ].map(([q, a]) => (
           <details key={q}>

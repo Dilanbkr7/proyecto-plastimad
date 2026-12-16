@@ -169,8 +169,7 @@ export function CommercialContact({
           <strong>Total a pagar: {money(saved.total_cents)}</strong>
         </p>
         <p>
-          IVA y transporte incluidos. Pagas al recibir. El equipo coordinará contigo la fecha de entrega desde la
-          conversación de este pedido. Ya tienes un mensaje automático con el resumen de tu compra.
+          IVA y transporte incluidos. Pagas al recibir. Ya tienes un mensaje automático con el resumen de tu compra.
         </p>
         <Link className={s.button} to={`/panel?view=requests&pedido=${saved.id}`}>
           Ver mi pedido y mensajes <Icon />
@@ -306,8 +305,7 @@ export function CommercialContact({
             <p className={s.selection}>
               <strong>Total a pagar: {money(total)}</strong>
               <small className={s.included}>
-                IVA y transporte incluidos. Pagas al recibir; la fecha de entrega se coordina en los mensajes del
-                pedido.
+                IVA y transporte incluidos. Pagas al recibir.
               </small>
             </p>
           )}

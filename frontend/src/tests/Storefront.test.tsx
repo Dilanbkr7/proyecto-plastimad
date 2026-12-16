@@ -123,7 +123,7 @@ describe("tienda pública", () => {
     expect(screen.getByRole("region", { name: /La colección PLASTIMAD/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Ver maceta Cónica" })).toBeTruthy();
     expect(await screen.findByText("TRES FORMAS DE HABITAR LO VERDE")).toBeTruthy();
-    expect(screen.getByText(/Negro carbón, Tomate, Celeste\. La selección visual/)).toBeTruthy();
+    expect(screen.getByText(/Negro carbón, Tomate, Celeste\. Eliges el color al hacer tu pedido/)).toBeTruthy();
     expect(screen.getByRole("link", { name: "Ver carrito, 0 unidades" })).toBeTruthy();
   });
 

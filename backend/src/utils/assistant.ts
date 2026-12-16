@@ -62,7 +62,7 @@ export function dimensions(p: Product) {
     return p.height_cm
       ? `${p.width_cm} × ${p.length_cm} × ${p.height_cm} cm (ancho × profundidad × alto)`
       : `Base de ${p.width_cm} × ${p.length_cm} cm (ancho × profundidad) · altura por confirmar`;
-  return p.sizes.length ? p.sizes.join(", ") : "Medidas por confirmar con el equipo comercial";
+  return p.sizes.length ? p.sizes.join(", ") : "Medidas por confirmar";
 }
 
 /** Reconoce los temas de la pregunta por palabras clave. */
@@ -114,16 +114,16 @@ export function answerFromCatalog(topics: Topic[], named: Product[], all: Produc
       all.map((p) => `${p.name}: ${priceLabel(p)}. Medidas: ${dimensions(p)}.`).join("\n") +
       `\n${colorsAnswer(all)}`,
     price: () =>
-      `${lines((p) => `${p.name}: ${priceLabel(p)}.`)}\nEl valor final y el transporte se confirman en tu pedido.`,
+      `${lines((p) => `${p.name}: ${priceLabel(p)}.`)}\nPrecios por unidad con IVA y transporte incluidos. Pagas contraentrega, al recibir tu pedido.`,
     colors: () => colorsAnswer(products),
     dimensions: () => lines((p) => `${p.name}: ${dimensions(p)}.`),
     features: () => lines((p) => `${p.name}: ${p.description}`),
     contact: () =>
       "Puedes comprar con «Comprar ahora» o el carrito y pagar contra entrega. Inicia sesión para enviar tu pedido y ver su seguimiento en Mi cuenta.",
     availability: () =>
-      "Las condiciones de entrega, existencias y pago se confirman en tu pedido. El equipo comercial te escribirá por la conversación del pedido.",
+      "Todas las macetas se pagan contraentrega, al recibir tu pedido. El precio ya incluye IVA y transporte, sin costos adicionales.",
     analysis: () =>
-      "En «Personaliza tu espacio» subes una foto, eliges la maceta y el color (o dejas que te sorprendamos) y ves la propuesta antes de comprarla.",
+      "En «Personaliza tu espacio» subes una foto, eliges el color (o modelo y color al azar) y ves la propuesta antes de comprarla.",
     feedback: () =>
       "En la sección «Te escuchamos» puedes registrar una queja o sugerencia. Accede a tu cuenta para enviarla y consultar la respuesta del equipo.",
     unknown: () =>
